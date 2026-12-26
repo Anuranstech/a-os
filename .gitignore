@@ -1,0 +1,5 @@
+repo/
+pkg/*/src/
+pkg/*/pkg/
+pkg/*/*.pkg.tar.zst
+pkg/*/*.pkg.tar.zst.sig

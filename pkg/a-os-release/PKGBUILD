@@ -1,0 +1,19 @@
+pkgname=a-os-release
+pkgver=1.0
+pkgrel=1
+pkgdesc='A OS distribution identification'
+arch=('x86_64')
+license=('MIT')
+
+package() {
+  install -dm755 "$pkgdir/etc"
+  cat > "$pkgdir/etc/os-release" <<'EOF'
+NAME="A OS"
+PRETTY_NAME="A OS 1.0"
+ID=a-os
+ID_LIKE=arch
+BUILD_ID=rolling
+HOME_URL="https://github.com/Anuranstech/a-os"
+DOCUMENTATION_URL="https://archlinux.org/"
+EOF
+}

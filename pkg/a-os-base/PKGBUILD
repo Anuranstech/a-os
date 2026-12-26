@@ -1,0 +1,13 @@
+pkgname=a-os-base
+pkgver=1.0
+pkgrel=1
+pkgdesc='Base package set for A OS'
+arch=('x86_64')
+license=('MIT')
+depends=('bash' 'filesystem' 'pacman' 'systemd')
+optdepends=('linux: default Arch Linux kernel')
+
+package() {
+  install -dm755 "$pkgdir/etc"
+  install -Dm644 /dev/null "$pkgdir/etc/a-os-base"
+}
