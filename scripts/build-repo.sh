@@ -13,6 +13,7 @@ done
 
 mkdir -p "$repo/pool/main" "$repo/dists/stable/main/binary-amd64"
 rm -f "$repo"/pool/main/*.deb
+install -Dm644 "$root/site/index.html" "$repo/index.html"
 
 for package_dir in "$root"/pkg/*; do
   [[ -f "$package_dir/DEBIAN/control" ]] || continue

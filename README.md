@@ -16,7 +16,7 @@ On Ubuntu or Debian with `dpkg-dev` and `apt-utils` installed:
 ./scripts/build-repo.sh
 ```
 
-The `.deb` files and APT repository metadata are written to `repo/`.
+The `.deb` files, APT repository metadata, and a small website homepage are written to `repo/`.
 
 ## Add the repository
 
