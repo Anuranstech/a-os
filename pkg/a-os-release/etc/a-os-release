@@ -1,0 +1,7 @@
+NAME="A OS"
+PRETTY_NAME="A OS 1.0 (based on Ubuntu)"
+ID=a-os
+ID_LIKE=ubuntu
+VERSION="1.0"
+HOME_URL="https://github.com/Anuranstech/a-os"
+DOCUMENTATION_URL="https://ubuntu.com/server/docs"

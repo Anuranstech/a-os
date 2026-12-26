@@ -1,9 +1,0 @@
-[core]
-Include = /etc/pacman.d/mirrorlist
-
-[extra]
-Include = /etc/pacman.d/mirrorlist
-
-[a-os]
-Server = https://<host>/a-os/x86_64
-SigLevel = Optional TrustAll

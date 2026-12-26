@@ -1,4 +1,4 @@
-name: Build A OS package repository
+name: Build A OS Ubuntu package repository
 
 on:
   push:
@@ -6,25 +6,38 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: archlinux:base-devel
     steps:
       - uses: actions/checkout@v4
 
       - name: Build packages
         run: |
-          pacman -Syu --noconfirm
-          pacman -S --noconfirm --needed base-devel git sudo
-          useradd --create-home builder
-          chown -R builder:builder .
-          sudo -u builder ./scripts/build-repo.sh
+          sudo apt-get update
+          sudo apt-get install --yes dpkg-dev apt-utils
+          ./scripts/build-repo.sh
 
-      - name: Upload repository
-        uses: actions/upload-artifact@v4
+      - name: Upload APT repository to Pages
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: a-os-x86_64
-          path: repo/x86_64
+          path: repo/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

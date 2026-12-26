@@ -1,0 +1,9 @@
+Package: a-os-base
+Version: 1.0-1
+Section: metapackages
+Priority: optional
+Architecture: amd64
+Maintainer: A OS contributors
+Depends: ubuntu-minimal, a-os-release, a-os-welcome
+Description: Base package set for A OS
+ A minimal Ubuntu-based package set and A OS utilities.

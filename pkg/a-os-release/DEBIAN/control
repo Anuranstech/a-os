@@ -1,0 +1,8 @@
+Package: a-os-release
+Version: 1.0-1
+Section: admin
+Priority: optional
+Architecture: amd64
+Maintainer: A OS contributors
+Description: A OS distribution identification
+ Provides A OS identity metadata without replacing Ubuntu's os-release file.

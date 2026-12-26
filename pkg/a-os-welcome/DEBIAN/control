@@ -1,0 +1,9 @@
+Package: a-os-welcome
+Version: 1.0-1
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: A OS contributors
+Depends: bash
+Description: Welcome command for A OS
+ A small command displaying A OS and kernel information.
