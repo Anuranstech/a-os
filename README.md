@@ -18,6 +18,8 @@ On Ubuntu or Debian with `dpkg-dev` and `apt-utils` installed:
 
 The `.deb` files, APT repository metadata, and a small website homepage are written to `repo/`.
 
+The browser-only A OS 1.5 desktop demo lives in `site/demo/` and is published at `/demo/`. It includes a taskbar Start menu, separate search with a For You games list, fictional sample files, appearance settings, and simple games. Sleep, restart, and shutdown are visual simulations only; the demo cannot access files on or control the visitor's computer.
+
 ## Add the repository
 
 Publish the contents of `repo/` on a web server, then add a source entry using its URL:

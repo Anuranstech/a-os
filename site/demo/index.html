@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101523">
+  <meta name="description" content="Try the A OS 1.5 browser-only desktop demo.">
+  <link rel="icon" href="data:,">
+  <title>A OS 1.5 Web Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --accent: #82aaff;
+      --text: #f5f7ff;
+      --muted: #aab4ca;
+      --panel: rgba(25, 32, 49, .94);
+      --panel-solid: #1b2233;
+      --surface: rgba(255, 255, 255, .075);
+      --border: rgba(255, 255, 255, .12);
+      --shadow: 0 24px 80px rgba(0, 0, 0, .38);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--text); background: #101523; overflow: hidden; }
+    button, input { color: inherit; font: inherit; }
+    button { border: 0; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .desktop {
+      position: relative; display: flex; min-height: 100vh; padding: 28px 30px 90px;
+      background:
+        radial-gradient(ellipse at 74% 26%, rgba(80, 120, 191, .45), transparent 34%),
+        radial-gradient(ellipse at 22% 78%, rgba(48, 143, 166, .30), transparent 37%),
+        linear-gradient(135deg, #12182a, #202c47 58%, #151b2d);
+      transition: background .25s, color .25s;
+    }
+    .desktop.warm-wallpaper {
+      background:
+        radial-gradient(ellipse at 74% 26%, rgba(229, 135, 93, .38), transparent 34%),
+        radial-gradient(ellipse at 22% 78%, rgba(195, 86, 128, .28), transparent 37%),
+        linear-gradient(135deg, #211827, #49314b 58%, #211827);
+    }
+    .desktop.light {
+      color-scheme: light; --text: #20283a; --muted: #59647a; --panel: rgba(247, 249, 255, .96);
+      --panel-solid: #fff; --surface: rgba(33, 45, 70, .07); --border: rgba(24, 35, 57, .15);
+      background:
+        radial-gradient(ellipse at 74% 26%, rgba(119, 164, 238, .62), transparent 35%),
+        radial-gradient(ellipse at 22% 78%, rgba(107, 208, 211, .48), transparent 38%),
+        linear-gradient(135deg, #dce8ff, #b6c8ef 60%, #d2e7ee);
+    }
+    .desktop.light.warm-wallpaper {
+      background:
+        radial-gradient(ellipse at 74% 26%, rgba(247, 189, 141, .7), transparent 35%),
+        radial-gradient(ellipse at 22% 78%, rgba(237, 167, 193, .58), transparent 38%),
+        linear-gradient(135deg, #fff0dc, #edc9dc 60%, #f6e0cb);
+    }
+    .desktop-content { width: min(1120px, 100%); margin: auto; }
+    .desktop-heading { max-width: 580px; margin: 0 auto; text-align: center; padding-bottom: 42px; text-shadow: 0 2px 24px rgba(0,0,0,.2); }
+    .desktop-heading .version { display: inline-flex; gap: 7px; align-items: center; margin-bottom: 12px; color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .desktop-heading h1 { margin: 0; font-size: clamp(42px, 7vw, 72px); letter-spacing: -.065em; line-height: 1.05; }
+    .desktop-heading p { margin: 16px 0 0; color: var(--muted); }
+    .desktop-icons { position: absolute; left: 22px; top: 24px; display: grid; gap: 12px; }
+    .desktop-icon { width: 82px; padding: 10px 6px; border-radius: 12px; color: var(--text); background: transparent; text-align: center; }
+    .desktop-icon:hover { background: var(--surface); }
+    .desktop-icon .glyph { display: grid; width: 42px; height: 42px; margin: 0 auto 6px; place-items: center; border-radius: 14px; background: var(--surface); font-size: 21px; }
+    .desktop-icon span:last-child { font-size: 12px; text-shadow: 0 1px 5px rgba(0,0,0,.35); }
+    .disclaimer { width: fit-content; max-width: 100%; margin: 28px auto 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 999px; background: rgba(14, 19, 32, .36); color: #f2f5fc; font-size: 12px; text-align: center; }
+    .taskbar {
+      position: fixed; z-index: 20; bottom: 12px; left: 50%; display: flex; align-items: center; gap: 8px;
+      width: min(720px, calc(100vw - 24px)); min-height: 62px; padding: 8px 11px;
+      border: 1px solid var(--border); border-radius: 19px; background: var(--panel); backdrop-filter: blur(24px);
+      box-shadow: var(--shadow); transform: translateX(-50%);
+    }
+    .task-button { display: flex; min-width: 46px; height: 44px; align-items: center; justify-content: center; gap: 9px; padding: 0 13px; border-radius: 13px; background: transparent; color: var(--text); }
+    .task-button:hover, .task-button[aria-expanded="true"] { background: var(--surface); }
+    .task-button .glyph { font-size: 20px; line-height: 1; }
+    .task-button.start { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .task-button.start:hover, .task-button.start[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 29%, transparent); }
+    .task-divider { width: 1px; height: 30px; background: var(--border); }
+    .task-spacer { flex: 1; }
+    .clock { min-width: 92px; padding: 0 8px; color: var(--muted); font-size: 12px; text-align: right; }
+    .clock strong { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+    .menu {
+      position: fixed; z-index: 30; bottom: 84px; border: 1px solid var(--border); border-radius: 20px;
+      background: var(--panel); backdrop-filter: blur(24px); box-shadow: var(--shadow); color: var(--text);
+    }
+    .start-menu { left: max(12px, calc(50% - 360px)); width: min(370px, calc(100vw - 24px)); padding: 18px; }
+    .menu-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .user-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; background: color-mix(in srgb, var(--accent) 23%, transparent); }
+    .menu-top strong, .menu-top small { display: block; }
+    .menu-top small { margin-top: 2px; color: var(--muted); }
+    .menu-label { margin: 16px 2px 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .menu-app { min-height: 82px; padding: 10px 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
+    .menu-app:hover, .result:hover, .game-card:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+    .menu-app .glyph { display: block; margin-bottom: 6px; font-size: 22px; }
+    .menu-app span:last-child { font-size: 12px; }
+    .power-row { display: flex; gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border); }
+    .power-button { flex: 1; padding: 10px 7px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 12px; }
+    .power-button:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+    .search-menu { left: 50%; width: min(680px, calc(100vw - 24px)); max-height: min(78vh, 690px); padding: 17px; overflow: auto; transform: translateX(-50%); }
+    .search-input-wrap { display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+    .search-input-wrap input { width: 100%; height: 48px; border: 0; outline: 0; background: transparent; color: var(--text); }
+    .search-hint { color: var(--muted); font-size: 11px; }
+    .search-content { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(200px, .85fr); gap: 18px; margin-top: 17px; }
+    .search-section h2 { margin: 0 0 8px 2px; color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .result-list { display: grid; gap: 7px; }
+    .result, .game-card { display: flex; width: 100%; align-items: center; gap: 11px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-align: left; }
+    .result .glyph, .game-card .glyph { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 11px; background: color-mix(in srgb, var(--accent) 16%, transparent); font-size: 18px; }
+    .result strong, .result small, .game-card strong, .game-card small { display: block; }
+    .result small, .game-card small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .empty-results { padding: 14px 10px; color: var(--muted); font-size: 13px; }
+    .game-stack { display: grid; gap: 8px; }
+    .window {
+      position: fixed; z-index: 15; top: 50%; left: 50%; display: flex; flex-direction: column;
+      width: min(600px, calc(100vw - 28px)); max-height: calc(100vh - 130px); overflow: hidden;
+      border: 1px solid var(--border); border-radius: 18px; background: var(--panel); backdrop-filter: blur(24px);
+      box-shadow: var(--shadow); color: var(--text); transform: translate(-50%, -50%);
+    }
+    .window[hidden], .menu[hidden], [hidden] { display: none !important; }
+    .window-titlebar { display: flex; min-height: 55px; align-items: center; justify-content: space-between; padding: 0 17px; border-bottom: 1px solid var(--border); }
+    .window-title { display: flex; align-items: center; gap: 9px; font-weight: 650; }
+    .close-window { width: 32px; height: 32px; border-radius: 10px; background: var(--surface); color: var(--text); }
+    .window-body { padding: 20px; overflow: auto; }
+    .window-body h2 { margin: 0 0 7px; font-size: 21px; }
+    .window-body p { margin: 0 0 16px; color: var(--muted); }
+    .fake-file { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    .fake-file .glyph { font-size: 21px; }
+    .fake-file strong, .fake-file small { display: block; }
+    .fake-file small { color: var(--muted); font-size: 12px; }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+    .settings-row strong, .settings-row small { display: block; }
+    .settings-row small { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .select-control { min-width: 118px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-solid); color: var(--text); }
+    .toggle { position: relative; width: 43px; height: 25px; border: 0; border-radius: 999px; background: #596274; transition: background .18s; }
+    .toggle::after { position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: white; content: ""; transition: transform .18s; }
+    .toggle[aria-checked="true"] { background: var(--accent); }
+    .toggle[aria-checked="true"]::after { transform: translateX(18px); }
+    .game-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .game-toolbar p { margin: 0; }
+    .small-button { padding: 8px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); }
+    .tic-grid { display: grid; width: min(100%, 300px); grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px auto 0; }
+    .tic-cell { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text); font-size: clamp(28px, 9vw, 48px); font-weight: 700; }
+    .tic-cell:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+    .tic-cell:disabled { cursor: default; }
+    .memory-grid { display: grid; width: min(100%, 340px); grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px auto 0; }
+    .memory-cell { aspect-ratio: 1; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); font-size: 24px; }
+    .memory-cell.revealed { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+    .screen-overlay { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; background: #05070c; color: #f7f8fb; text-align: center; }
+    .screen-overlay[hidden] { display: none; }
+    .screen-message { padding: 24px; }
+    .screen-message .big-icon { margin-bottom: 14px; font-size: 38px; }
+    .screen-message h2 { margin: 0 0 8px; font-size: 27px; }
+    .screen-message p { max-width: 400px; margin: 0 auto 18px; color: #aab2c2; }
+    .screen-message button { padding: 10px 17px; border-radius: 12px; background: var(--accent); color: #0c1424; font-weight: 700; }
+    .toast { position: fixed; z-index: 60; right: 20px; bottom: 94px; max-width: min(360px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel); box-shadow: var(--shadow); color: var(--text); }
+    .toast[hidden] { display: none; }
+    @media (max-width: 560px) {
+      .desktop { padding: 95px 15px 95px; }
+      .desktop-icons { left: 12px; top: 12px; display: flex; gap: 4px; }
+      .desktop-icon { width: 70px; padding: 5px 3px; }
+      .desktop-icon .glyph { width: 36px; height: 36px; }
+      .desktop-heading { padding-bottom: 22px; }
+      .desktop-heading h1 { font-size: 50px; }
+      .disclaimer { border-radius: 14px; line-height: 1.45; }
+      .taskbar { gap: 3px; padding: 7px; }
+      .task-button { min-width: 42px; padding: 0 10px; }
+      .task-button .button-label { display: none; }
+      .task-divider { margin: 0 2px; }
+      .clock { min-width: 70px; padding: 0 3px; }
+      .start-menu { left: 12px; }
+      .search-content { grid-template-columns: 1fr; }
+      .search-menu { max-height: min(76vh, 690px); }
+      .power-row { flex-wrap: wrap; }
+      .power-button { min-width: 42%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="desktop" id="desktop">
+    <nav class="desktop-icons" aria-label="Desktop shortcuts">
+      <button class="desktop-icon" data-open="files"><span class="glyph" aria-hidden="true">📁</span><span>My Files</span></button>
+      <button class="desktop-icon" data-open="settings"><span class="glyph" aria-hidden="true">⚙️</span><span>Settings</span></button>
+      <button class="desktop-icon" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
+    </nav>
+
+    <section class="desktop-content" aria-label="A OS desktop">
+      <div class="desktop-heading">
+        <div class="version"><span aria-hidden="true">✦</span> A OS · Version 1.5 preview</div>
+        <h1>Welcome home.</h1>
+        <p>A little desktop, running right here in your browser.</p>
+        <div class="disclaimer">Web demo only · Nothing is installed · Power actions are simulated</div>
+      </div>
+    </section>
+
+    <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
+      <div class="menu-top">
+        <div class="user-mark" aria-hidden="true">✦</div>
+        <div><strong>A OS</strong><small>Version 1.5 · Web demo</small></div>
+      </div>
+      <div class="menu-label">Pinned</div>
+      <div class="menu-grid">
+        <button class="menu-app" data-open="files"><span class="glyph" aria-hidden="true">📁</span><span>My Files</span></button>
+        <button class="menu-app" data-open="settings"><span class="glyph" aria-hidden="true">⚙️</span><span>Settings</span></button>
+        <button class="menu-app" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
+      </div>
+      <div class="menu-label">Power</div>
+      <div class="power-row">
+        <button class="power-button" data-power="sleep">☾ &nbsp;Sleep</button>
+        <button class="power-button" data-power="restart">↻ &nbsp;Restart demo</button>
+        <button class="power-button" data-power="shutdown">⏻ &nbsp;Shut down demo</button>
+      </div>
+    </section>
+
+    <section class="menu search-menu" id="searchMenu" aria-label="Search" hidden>
+      <label class="search-input-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search demo files, settings, and apps…" autocomplete="off">
+        <span class="search-hint">ESC</span>
+      </label>
+      <div class="search-content">
+        <section class="search-section" aria-labelledby="resultsHeading">
+          <h2 id="resultsHeading">Results</h2>
+          <div class="result-list" id="resultList"></div>
+        </section>
+        <section class="search-section" aria-labelledby="forYouHeading">
+          <h2 id="forYouHeading">For You · Games</h2>
+          <div class="game-stack">
+            <button class="game-card" data-open="tictactoe">
+              <span class="glyph" aria-hidden="true">⭕</span>
+              <span><strong>Tic-Tac-Toe</strong><small>A quick round for two</small></span>
+            </button>
+            <button class="game-card" data-open="memory">
+              <span class="glyph" aria-hidden="true">🧠</span>
+              <span><strong>Memory Match</strong><small>Find all the pairs</small></span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="window" id="appWindow" role="dialog" aria-modal="true" aria-labelledby="windowTitle" hidden>
+      <header class="window-titlebar">
+        <div class="window-title"><span id="windowIcon" aria-hidden="true">✦</span><span id="windowTitle">Window</span></div>
+        <button class="close-window" id="closeWindow" aria-label="Close window">×</button>
+      </header>
+      <div class="window-body" id="windowBody"></div>
+    </section>
+
+    <footer class="taskbar" aria-label="Taskbar">
+      <button class="task-button start" id="startButton" aria-expanded="false" aria-controls="startMenu" aria-label="Start menu">
+        <span class="glyph" aria-hidden="true">✦</span><span class="button-label">Start</span>
+      </button>
+      <button class="task-button" id="searchButton" aria-expanded="false" aria-controls="searchMenu" aria-label="Search">
+        <span class="glyph" aria-hidden="true">⌕</span><span class="button-label">Search</span>
+      </button>
+      <div class="task-divider" aria-hidden="true"></div>
+      <button class="task-button" data-open="files" aria-label="Open My Files"><span class="glyph" aria-hidden="true">📁</span></button>
+      <button class="task-button" data-open="settings" aria-label="Open Settings"><span class="glyph" aria-hidden="true">⚙️</span></button>
+      <div class="task-spacer"></div>
+      <div class="clock" aria-label="Demo clock"><strong id="clockTime"></strong><span id="clockDate"></span></div>
+    </footer>
+  </main>
+
+  <section class="screen-overlay" id="sleepScreen" aria-label="Sleep mode" hidden>
+    <div class="screen-message"><div class="big-icon" aria-hidden="true">☾</div><h2>Sleeping</h2><p>Move the mouse, tap, or press a key to wake this demo.</p></div>
+  </section>
+  <section class="screen-overlay" id="shutdownScreen" aria-label="Demo shut down" hidden>
+    <div class="screen-message"><div class="big-icon" aria-hidden="true">⏻</div><h2>A OS demo is shut down</h2><p>This only simulates shutdown in the browser. It does not turn off your computer.</p><button id="powerOnButton">Start demo again</button></div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      const desktop = document.getElementById("desktop");
+      const startMenu = document.getElementById("startMenu");
+      const searchMenu = document.getElementById("searchMenu");
+      const startButton = document.getElementById("startButton");
+      const searchButton = document.getElementById("searchButton");
+      const searchInput = document.getElementById("searchInput");
+      const appWindow = document.getElementById("appWindow");
+      const windowTitle = document.getElementById("windowTitle");
+      const windowIcon = document.getElementById("windowIcon");
+      const windowBody = document.getElementById("windowBody");
+      const sleepScreen = document.getElementById("sleepScreen");
+      const shutdownScreen = document.getElementById("shutdownScreen");
+      const resultList = document.getElementById("resultList");
+      const toast = document.getElementById("toast");
+
+      const entries = [
+        { title: "My Files", detail: "App · Browse sample files", icon: "📁", terms: "files documents downloads pictures", open: "files" },
+        { title: "Settings", detail: "App · Change demo appearance", icon: "⚙️", terms: "settings theme appearance wallpaper accent", open: "settings" },
+        { title: "Games", detail: "App · Open your games", icon: "🎮", terms: "games play", open: "games" },
+        { title: "Welcome.txt", detail: "Sample file · Documents", icon: "📄", terms: "welcome txt documents", open: "file-welcome" },
+        { title: "Weekend.jpg", detail: "Sample image · Pictures", icon: "🖼️", terms: "weekend jpg pictures image", open: "file-weekend" },
+        { title: "Ideas.md", detail: "Sample note · Documents", icon: "📝", terms: "ideas md note documents", open: "file-ideas" }
+      ];
+      const apps = {
+        files: { title: "My Files", icon: "📁" },
+        settings: { title: "Settings", icon: "⚙️" },
+        games: { title: "Games", icon: "🎮" },
+        tictactoe: { title: "Tic-Tac-Toe", icon: "⭕" },
+        memory: { title: "Memory Match", icon: "🧠" },
+        "file-welcome": { title: "Welcome.txt", icon: "📄" },
+        "file-weekend": { title: "Weekend.jpg", icon: "🖼️" },
+        "file-ideas": { title: "Ideas.md", icon: "📝" }
+      };
+      let toastTimer;
+      let memoryDeck = [];
+      let memoryOpen = [];
+      let memoryMatched = new Set();
+      let ticBoard = Array(9).fill("");
+      let ticTurn = "X";
+      const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2600);
+      }
+
+      function closeMenus() {
+        startMenu.hidden = true;
+        searchMenu.hidden = true;
+        startButton.setAttribute("aria-expanded", "false");
+        searchButton.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleMenu(which) {
+        const openingStart = which === "start" && startMenu.hidden;
+        const openingSearch = which === "search" && searchMenu.hidden;
+        closeMenus();
+        if (openingStart) {
+          startMenu.hidden = false;
+          startButton.setAttribute("aria-expanded", "true");
+        } else if (openingSearch) {
+          searchMenu.hidden = false;
+          searchButton.setAttribute("aria-expanded", "true");
+          renderSearch(searchInput.value);
+          requestAnimationFrame(() => searchInput.focus());
+        }
+      }
+
+      function openWindow(id) {
+        closeMenus();
+        const app = apps[id];
+        if (!app) return;
+        windowTitle.textContent = app.title;
+        windowIcon.textContent = app.icon;
+        appWindow.hidden = false;
+        if (id === "files") renderFiles();
+        else if (id === "settings") renderSettings();
+        else if (id === "games") renderGames();
+        else if (id === "tictactoe") renderTicTacToe();
+        else if (id === "memory") renderMemory();
+        else if (id.startsWith("file-")) renderFakeFile(id);
+        document.getElementById("closeWindow").focus();
+      }
+
+      function closeWindow() {
+        appWindow.hidden = true;
+      }
+
+      function renderSearch(query) {
+        const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const matches = entries.filter(entry => words.every(word => (entry.title + " " + entry.detail + " " + entry.terms).toLowerCase().includes(word)));
+        resultList.replaceChildren();
+        if (!matches.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty-results";
+          empty.textContent = query.trim() ? "No demo files or settings found. Try “theme” or “welcome”." : "Type to search sample files and demo settings.";
+          resultList.append(empty);
+          return;
+        }
+        for (const entry of matches) {
+          const button = document.createElement("button");
+          button.className = "result";
+          button.type = "button";
+          button.innerHTML = `<span class="glyph" aria-hidden="true">${entry.icon}</span><span><strong></strong><small></small></span>`;
+          button.querySelector("strong").textContent = entry.title;
+          button.querySelector("small").textContent = entry.detail;
+          button.addEventListener("click", () => openWindow(entry.open));
+          resultList.append(button);
+        }
+      }
+
+      function renderFiles() {
+        windowBody.innerHTML = '<h2>Sample files</h2><p>These are fictional files for the web demo. Your computer’s files are not accessed.</p><div class="fake-file"><span class="glyph">📄</span><span><strong>Welcome.txt</strong><small>Documents · 2 KB</small></span></div><div class="fake-file"><span class="glyph">🖼️</span><span><strong>Weekend.jpg</strong><small>Pictures · 840 KB</small></span></div><div class="fake-file"><span class="glyph">📝</span><span><strong>Ideas.md</strong><small>Documents · 1 KB</small></span></div>';
+      }
+
+      function renderFakeFile(id) {
+        const content = {
+          "file-welcome": ["Welcome.txt", "Hello from A OS 1.5! This is a sample file inside the browser demo."],
+          "file-weekend": ["Weekend.jpg", "A pretend photo from the sample Pictures folder. No real image is stored or opened."],
+          "file-ideas": ["Ideas.md", "Try the Start menu, search the demo settings, or play a quick game."]
+        }[id];
+        windowBody.innerHTML = `<h2></h2><p></p><div class="disclaimer" style="margin:18px 0 0">Fictional demo content · Not a file on your device</div>`;
+        windowBody.querySelector("h2").textContent = content[0];
+        windowBody.querySelector("p").textContent = content[1];
+      }
+
+      function renderSettings() {
+        windowBody.innerHTML = `
+          <h2>Make it yours</h2><p>These settings affect only this browser demo.</p>
+          <div class="settings-row"><span><strong>Appearance</strong><small>Choose the desktop color mode</small></span><select class="select-control" id="themeSelect" aria-label="Appearance"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+          <div class="settings-row"><span><strong>Accent color</strong><small>Change highlights and controls</small></span><select class="select-control" id="accentSelect" aria-label="Accent color"><option value="#82aaff">Sky</option><option value="#9ae6b4">Mint</option><option value="#d6a8ff">Lavender</option><option value="#ffadad">Coral</option></select></div>
+          <div class="settings-row"><span><strong>Warm wallpaper</strong><small>Try a different desktop backdrop</small></span><button class="toggle" id="wallpaperToggle" role="switch" aria-checked="false" aria-label="Warm wallpaper"></button></div>
+          <div class="settings-row"><span><strong>Demo only</strong><small>Preferences stay in this page and do not change Windows.</small></span><span aria-hidden="true">ⓘ</span></div>`;
+        const themeSelect = document.getElementById("themeSelect");
+        const accentSelect = document.getElementById("accentSelect");
+        const wallpaperToggle = document.getElementById("wallpaperToggle");
+        themeSelect.value = desktop.classList.contains("light") ? "light" : "dark";
+        accentSelect.value = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+        wallpaperToggle.setAttribute("aria-checked", String(desktop.classList.contains("warm-wallpaper")));
+        themeSelect.addEventListener("change", () => desktop.classList.toggle("light", themeSelect.value === "light"));
+        accentSelect.addEventListener("change", () => document.documentElement.style.setProperty("--accent", accentSelect.value));
+        wallpaperToggle.addEventListener("click", () => {
+          const enabled = wallpaperToggle.getAttribute("aria-checked") !== "true";
+          wallpaperToggle.setAttribute("aria-checked", String(enabled));
+          desktop.classList.toggle("warm-wallpaper", enabled);
+        });
+      }
+
+      function renderGames() {
+        windowBody.innerHTML = '<h2>Pick a game</h2><p>Quick, simple games that run entirely in this page.</p><div class="game-stack"><button class="game-card" data-open="tictactoe"><span class="glyph">⭕</span><span><strong>Tic-Tac-Toe</strong><small>Take turns with a friend</small></span></button><button class="game-card" data-open="memory"><span class="glyph">🧠</span><span><strong>Memory Match</strong><small>Find all eight matching pairs</small></span></button></div>';
+        windowBody.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => openWindow(button.dataset.open)));
+      }
+
+      function renderTicTacToe() {
+        ticBoard = Array(9).fill("");
+        ticTurn = "X";
+        windowBody.innerHTML = '<div class="game-toolbar"><p id="ticStatus" aria-live="polite">X goes first</p><button class="small-button" id="ticReset">New round</button></div><div class="tic-grid" aria-label="Tic-Tac-Toe board"></div><p style="margin:14px 0 0;text-align:center;font-size:12px">Two-player demo · Play with someone nearby</p>';
+        const grid = windowBody.querySelector(".tic-grid");
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement("button");
+          cell.className = "tic-cell";
+          cell.type = "button";
+          cell.setAttribute("aria-label", `Square ${i + 1}, empty`);
+          cell.addEventListener("click", () => {
+            if (ticBoard[i] || winningLines.some(line => line.every(index => ticBoard[index] && ticBoard[index] === ticBoard[line[0]]))) return;
+            ticBoard[i] = ticTurn;
+            cell.textContent = ticTurn;
+            cell.setAttribute("aria-label", `Square ${i + 1}, ${ticTurn}`);
+            cell.disabled = true;
+            const win = winningLines.some(line => line.every(index => ticBoard[index] === ticTurn));
+            const draw = !win && ticBoard.every(Boolean);
+            const status = document.getElementById("ticStatus");
+            if (win) {
+              status.textContent = `${ticTurn} wins!`;
+              grid.querySelectorAll("button").forEach(button => { button.disabled = true; });
+            } else if (draw) {
+              status.textContent = "It's a draw!";
+            } else {
+              ticTurn = ticTurn === "X" ? "O" : "X";
+              status.textContent = `${ticTurn}'s turn`;
+            }
+          });
+          grid.append(cell);
+        }
+        document.getElementById("ticReset").addEventListener("click", renderTicTacToe);
+      }
+
+      function renderMemory() {
+        const symbols = ["☀️", "🌙", "⭐", "🍀", "🎈", "🍉", "🎵", "🪁"];
+        memoryDeck = [...symbols, ...symbols].sort(() => Math.random() - .5);
+        memoryOpen = [];
+        memoryMatched = new Set();
+        windowBody.innerHTML = '<div class="game-toolbar"><p id="memoryStatus" aria-live="polite">Find all 8 pairs</p><button class="small-button" id="memoryReset">Shuffle</button></div><div class="memory-grid" aria-label="Memory Match board"></div>';
+        const grid = windowBody.querySelector(".memory-grid");
+        memoryDeck.forEach((symbol, index) => {
+          const card = document.createElement("button");
+          card.className = "memory-cell";
+          card.type = "button";
+          card.textContent = "？";
+          card.setAttribute("aria-label", `Card ${index + 1}, hidden`);
+          card.addEventListener("click", () => {
+            if (memoryMatched.has(index) || memoryOpen.some(item => item.index === index) || memoryOpen.length === 2) return;
+            card.textContent = symbol;
+            card.classList.add("revealed");
+            card.setAttribute("aria-label", `Card ${index + 1}, ${symbol}`);
+            memoryOpen.push({ index, card });
+            if (memoryOpen.length === 2) {
+              if (memoryDeck[memoryOpen[0].index] === memoryDeck[memoryOpen[1].index]) {
+                memoryOpen.forEach(item => { memoryMatched.add(item.index); item.card.disabled = true; });
+                memoryOpen = [];
+                if (memoryMatched.size === memoryDeck.length) document.getElementById("memoryStatus").textContent = "You found every pair!";
+              } else {
+                const missed = memoryOpen;
+                memoryOpen = [];
+                setTimeout(() => missed.forEach(item => {
+                  if (appWindow.hidden || !item.card.isConnected) return;
+                  item.card.textContent = "？";
+                  item.card.classList.remove("revealed");
+                  item.card.setAttribute("aria-label", `Card ${item.index + 1}, hidden`);
+                }), 700);
+              }
+            }
+          });
+          grid.append(card);
+        });
+        document.getElementById("memoryReset").addEventListener("click", renderMemory);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        document.getElementById("clockDate").textContent = now.toLocaleDateString([], { month: "short", day: "numeric" });
+      }
+
+      startButton.addEventListener("click", () => toggleMenu("start"));
+      searchButton.addEventListener("click", () => toggleMenu("search"));
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      document.getElementById("closeWindow").addEventListener("click", closeWindow);
+      document.getElementById("powerOnButton").addEventListener("click", () => {
+        shutdownScreen.hidden = true;
+        showToast("Welcome back to the A OS demo.");
+      });
+
+      document.addEventListener("click", event => {
+        const opener = event.target.closest("[data-open]");
+        if (opener) {
+          openWindow(opener.dataset.open);
+          return;
+        }
+        const power = event.target.closest("[data-power]");
+        if (power) {
+          const action = power.dataset.power;
+          closeMenus();
+          if (action === "sleep") {
+            sleepScreen.hidden = false;
+          } else if (action === "shutdown") {
+            shutdownScreen.hidden = false;
+          } else {
+            appWindow.hidden = true;
+            showToast("Restarting the demo…");
+            setTimeout(() => showToast("A OS demo restarted. Your computer was not rebooted."), 650);
+          }
+          return;
+        }
+        if (!event.target.closest(".menu, .taskbar")) closeMenus();
+      });
+
+      sleepScreen.addEventListener("pointerdown", () => {
+        sleepScreen.hidden = true;
+        showToast("A OS demo woke up.");
+      });
+      document.addEventListener("keydown", event => {
+        if (!sleepScreen.hidden && event.key !== "Tab") {
+          sleepScreen.hidden = true;
+          showToast("A OS demo woke up.");
+          return;
+        }
+        if (event.key === "Escape") {
+          closeMenus();
+          closeWindow();
+        }
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          if (searchMenu.hidden) toggleMenu("search");
+          else searchInput.focus();
+        }
+      });
+
+      updateClock();
+      setInterval(updateClock, 30000);
+      renderSearch("");
+    })();
+  </script>
+</body>
+</html>
