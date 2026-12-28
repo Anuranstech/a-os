@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101523">
-  <meta name="description" content="Try the A OS 1.5 browser-only desktop demo.">
+  <meta name="description" content="Try the A OS 2.0 browser-only desktop demo.">
   <link rel="icon" href="data:,">
-  <title>A OS 1.5 Web Demo</title>
+  <title>A OS 2.0 Web Demo</title>
   <style>
     :root {
       color-scheme: dark;
@@ -154,6 +154,126 @@
     .screen-message button { padding: 10px 17px; border-radius: 12px; background: var(--accent); color: #0c1424; font-weight: 700; }
     .toast { position: fixed; z-index: 60; right: 20px; bottom: 94px; max-width: min(360px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel); box-shadow: var(--shadow); color: var(--text); }
     .toast[hidden] { display: none; }
+    .desktop-heading { display: none; }
+    .taskbar { width: min(890px, calc(100vw - 24px)); }
+    .system-status { display: flex; align-items: center; gap: 1px; }
+    .status-button { display: grid; width: 35px; height: 38px; place-items: center; border-radius: 10px; background: transparent; color: var(--text); font-size: 17px; }
+    .status-button:hover, .status-button[aria-expanded="true"] { background: var(--surface); }
+    .battery-level { font-size: 10px; font-weight: 650; }
+    .start-menu {
+      bottom: 84px; left: 50%; display: flex; width: min(840px, calc(100vw - 28px));
+      max-height: min(760px, calc(100vh - 112px)); flex-direction: column; padding: 22px;
+      overflow: auto; border-radius: 22px; transform: translateX(-50%);
+    }
+    .start-top { display: flex; align-items: center; gap: 12px; }
+    .start-top .menu-top { flex: 1; margin: 0; }
+    .start-top .menu-top strong { font-size: 16px; }
+    .start-top .menu-top small { font-size: 12px; }
+    .start-search {
+      display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 20px; padding: 11px 14px;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted);
+      text-align: left;
+    }
+    .start-search:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+    .start-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .start-app { min-height: 82px; padding: 10px 5px; border: 1px solid transparent; border-radius: 14px; background: transparent; color: var(--text); }
+    .start-app:hover { border-color: var(--border); background: var(--surface); }
+    .start-app .glyph { display: grid; width: 40px; height: 40px; margin: 0 auto 6px; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--accent) 18%, var(--surface)); font-size: 21px; }
+    .start-app > span:last-child { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .start-section { margin-top: 18px; }
+    .start-section-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .start-section-heading button { padding: 4px 8px; border-radius: 7px; background: var(--surface); color: var(--text); font-size: 11px; letter-spacing: 0; text-transform: none; }
+    .recent-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .recent-item { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-align: left; }
+    .recent-item .glyph { font-size: 19px; }
+    .recent-item strong, .recent-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .recent-item strong { font-size: 11px; }
+    .recent-item small { color: var(--muted); font-size: 10px; }
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .category-title { margin: 0 0 7px; font-size: 12px; font-weight: 650; }
+    .category-app { display: flex; width: 100%; align-items: center; gap: 8px; padding: 7px 5px; border-radius: 9px; background: transparent; color: var(--text); text-align: left; font-size: 11px; }
+    .category-app:hover { background: var(--surface); }
+    .category-app span:first-child { font-size: 16px; }
+    .start-bottom { display: flex; align-items: center; justify-content: space-between; margin: 17px -22px -22px; padding: 12px 22px; border-top: 1px solid var(--border); }
+    .power-main { display: flex; width: 42px; height: 40px; align-items: center; justify-content: center; border-radius: 11px; background: var(--surface); color: var(--text); font-size: 19px; }
+    .power-main:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+    .power-menu { right: max(12px, calc(50% - 430px)); bottom: 86px; width: 190px; padding: 7px; }
+    .power-menu button, .quick-toggle {
+      display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px; border-radius: 10px;
+      background: transparent; color: var(--text); text-align: left;
+    }
+    .power-menu button:hover, .quick-toggle:hover { background: var(--surface); }
+    .quick-panel { right: max(12px, calc(50% - 445px)); bottom: 84px; width: min(360px, calc(100vw - 24px)); padding: 17px; }
+    .quick-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 13px; }
+    .quick-heading strong { font-size: 14px; }
+    .quick-heading span { color: var(--muted); font-size: 11px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .quick-toggle { min-height: 57px; padding: 9px 11px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; }
+    .quick-toggle[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 62%, var(--border)); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+    .quick-toggle span:first-child { font-size: 18px; }
+    .slider-row { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+    .slider-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+    .slider-label output { color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .quick-foot { margin: 12px 2px 0; color: var(--muted); font-size: 10px; }
+    .app-window { width: min(790px, calc(100vw - 28px)); min-height: 340px; }
+    .file-layout { display: grid; min-height: 250px; grid-template-columns: 155px minmax(0, 1fr); gap: 17px; }
+    .file-sidebar { padding-right: 12px; border-right: 1px solid var(--border); }
+    .file-sidebar button { display: block; width: 100%; padding: 9px 10px; border-radius: 9px; background: transparent; color: var(--text); text-align: left; font-size: 12px; }
+    .file-sidebar button:hover, .file-sidebar button[aria-current="page"] { background: var(--surface); }
+    .file-content h2, .settings-content h2 { margin: 0 0 5px; }
+    .file-content > p, .settings-content > p { color: var(--muted); font-size: 12px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .gallery-tile { overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    .fake-photo { display: grid; aspect-ratio: 4 / 3; place-items: center; background: linear-gradient(140deg, #7d9ecc, #c0d7d0 50%, #e8ba8d); color: rgba(255,255,255,.92); font-size: 30px; text-shadow: 0 1px 5px #4448; }
+    .fake-photo.photo-two { background: linear-gradient(35deg, #72658f, #df9d9a 48%, #f4d09a); }
+    .fake-photo.photo-three { background: linear-gradient(160deg, #5896a1, #a5c8ae 50%, #e7d2a6); }
+    .gallery-tile p { margin: 0; padding: 7px 9px; color: var(--muted); font-size: 10px; }
+    .store-card { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+    .store-card .glyph { font-size: 23px; }
+    .store-card div { flex: 1; }
+    .store-card small { display: block; color: var(--muted); font-size: 11px; }
+    .store-card button { padding: 7px 12px; border-radius: 9px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); font-size: 11px; }
+    .boot-screen, .shutdown-screen, .lock-screen {
+      position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; color: #f7f8fb; text-align: center;
+    }
+    .boot-screen { background: #080b12; }
+    .boot-screen[hidden], .shutdown-screen[hidden], .lock-screen[hidden] { display: none; }
+    .boot-mark { position: relative; display: grid; width: 108px; height: 108px; margin: 0 auto 27px; place-items: center; font-size: 54px; font-weight: 750; }
+    @property --boot-progress { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    .boot-mark::before {
+      position: absolute; inset: 0; border-radius: 50%; content: "";
+      background: conic-gradient(from -90deg, #94b5ff var(--boot-progress), transparent var(--boot-progress));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: boot-form 1.9s cubic-bezier(.2,.7,.2,1) forwards;
+    }
+    .boot-mark::after { position: absolute; inset: 8px; border: 1px solid rgba(148,181,255,.2); border-radius: 50%; content: ""; }
+    .boot-caption { color: #aab4ca; font-size: 13px; letter-spacing: .04em; }
+    .boot-skip { margin-top: 22px; padding: 8px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: transparent; color: #cdd5e5; font-size: 11px; }
+    .shutdown-screen { background: rgba(5,7,12,0); transition: background 1s ease; }
+    .shutdown-screen.closing { background: rgba(5,7,12,.94); }
+    .shutdown-screen.off { background: #05070c; }
+    .shutdown-content { opacity: 0; transition: opacity .35s ease; }
+    .shutdown-screen.off .shutdown-content { opacity: 1; }
+    .spinner { width: 28px; height: 28px; margin: 22px auto 0; border: 3px solid rgba(255,255,255,.22); border-top-color: #f7f8fb; border-radius: 50%; animation: boot-spin .9s linear infinite; }
+    .power-on { margin-top: 22px; padding: 10px 16px; border-radius: 10px; background: #9ab8ff; color: #101523; font-weight: 650; }
+    .lock-screen { overflow: hidden; background: linear-gradient(150deg, rgba(17,25,42,.35), rgba(11,14,24,.75)), radial-gradient(ellipse at 70% 22%, #7597c6, transparent 38%), linear-gradient(145deg, #263c5a, #526d8a 48%, #222b40); touch-action: pan-y; }
+    .lock-screen::before { position: absolute; inset: 0; background: radial-gradient(ellipse at 25% 80%, rgba(166,197,202,.3), transparent 38%); content: ""; }
+    .lock-clock { position: relative; transform: translateY(-2vh); }
+    .lock-clock strong { display: block; font-size: clamp(68px, 13vw, 118px); font-weight: 300; letter-spacing: -.07em; line-height: 1; }
+    .lock-clock span { display: block; margin-top: 12px; font-size: 17px; }
+    .lock-hint { position: absolute; bottom: 8vh; left: 0; width: 100%; color: #e5e9f2; font-size: 13px; }
+    .lock-hint button { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.13); color: #fff; }
+    .unlock-card { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(3vh); }
+    .profile-frame { display: grid; width: 112px; height: 112px; margin-bottom: 15px; place-items: center; overflow: hidden; border: 3px solid rgba(255,255,255,.8); border-radius: 50%; background: linear-gradient(145deg,#e5b68f,#907eaa 55%,#52728f); box-shadow: 0 12px 40px #10152366; font-size: 54px; }
+    .unlock-card h2 { margin: 0; font-size: 24px; font-weight: 550; }
+    .unlock-card p { margin: 5px 0 19px; color: #d3dae7; font-size: 12px; }
+    .signin-button { min-width: 130px; padding: 10px 18px; border: 1px solid rgba(255,255,255,.42); border-radius: 11px; background: rgba(255,255,255,.16); color: #fff; }
+    .signin-button:hover, .lock-hint button:hover { background: rgba(255,255,255,.25); }
+    @keyframes boot-spin { to { transform: rotate(360deg); } }
+    @keyframes boot-form { to { --boot-progress: 360deg; } }
+    @keyframes fade-boot { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
+    .boot-screen { animation: fade-boot .4s ease both; }
     @media (max-width: 560px) {
       .desktop { padding: 95px 15px 95px; }
       .desktop-icons { left: 12px; top: 12px; display: flex; gap: 4px; }
@@ -167,7 +287,21 @@
       .task-button .button-label { display: none; }
       .task-divider { margin: 0 2px; }
       .clock { min-width: 70px; padding: 0 3px; }
-      .start-menu { left: 12px; }
+      .start-menu { left: 50%; padding: 16px; max-height: calc(100vh - 96px); bottom: 78px; }
+      .start-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .start-app { min-height: 72px; }
+      .recent-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .start-bottom { margin: 14px -16px -16px; padding: 10px 16px; }
+      .power-menu, .quick-panel { right: 12px; bottom: 78px; }
+      .file-layout { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .taskbar { gap: 1px; width: calc(100vw - 12px); padding: 5px; }
+      .task-button { width: 36px; min-width: 36px; height: 40px; padding: 0 6px; }
+      .status-button { width: 26px; height: 34px; font-size: 14px; }
+      .battery-level { width: 38px; font-size: 8px; }
+      .clock { min-width: 56px; padding: 0 2px; font-size: 10px; }
+      .clock strong { font-size: 11px; }
       .search-content { grid-template-columns: 1fr; }
       .search-menu { max-height: min(76vh, 690px); }
       .power-row { flex-wrap: wrap; }
@@ -184,32 +318,89 @@
       <button class="desktop-icon" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
     </nav>
 
-    <section class="desktop-content" aria-label="A OS desktop">
-      <div class="desktop-heading">
-        <div class="version"><span aria-hidden="true">✦</span> A OS · Version 1.5 preview</div>
-        <h1>Welcome home.</h1>
-        <p>A little desktop, running right here in your browser.</p>
-        <div class="disclaimer">Web demo only · Nothing is installed · Power actions are simulated</div>
+    <section class="desktop-content" aria-label="A OS 2.0 desktop"></section>
+
+    <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
+      <div class="start-top">
+        <div class="menu-top">
+          <div class="user-mark" aria-hidden="true">✦</div>
+          <div><strong>A OS</strong><small>Version 2.0 · Web preview</small></div>
+        </div>
+      </div>
+      <button class="start-search" id="startSearchButton"><span aria-hidden="true">⌕</span> Search apps, files, and settings…</button>
+      <section class="start-section">
+        <h2 class="start-section-heading">Pinned <button id="allAppsButton">All apps</button></h2>
+        <div class="start-grid" id="pinnedApps">
+          <button class="start-app" data-open="store"><span class="glyph">🛍️</span><span>App Store</span></button>
+          <button class="start-app" data-open="edge"><span class="glyph">🌐</span><span>Microsoft Edge</span></button>
+          <button class="start-app" data-open="word"><span class="glyph">📘</span><span>Word</span></button>
+          <button class="start-app" data-open="excel"><span class="glyph">📗</span><span>Excel</span></button>
+          <button class="start-app" data-open="powerpoint"><span class="glyph">📙</span><span>PowerPoint</span></button>
+          <button class="start-app" data-open="outlook"><span class="glyph">✉️</span><span>Outlook</span></button>
+          <button class="start-app" data-open="gallery"><span class="glyph">🖼️</span><span>Gallery</span></button>
+          <button class="start-app" data-open="files"><span class="glyph">📁</span><span>File Explorer</span></button>
+          <button class="start-app" data-open="settings"><span class="glyph">⚙️</span><span>Settings</span></button>
+          <button class="start-app" data-open="games"><span class="glyph">🎮</span><span>Games</span></button>
+        </div>
+      </section>
+      <section class="start-section">
+        <h2 class="start-section-heading">Recent <button id="clearRecentButton">Clear</button></h2>
+        <div class="recent-list" id="recentApps"><p class="empty-results">Apps you open will show up here.</p></div>
+      </section>
+      <section class="start-section" id="categoriesList">
+        <h2 class="start-section-heading">All apps</h2>
+        <div class="category-grid">
+          <div><h3 class="category-title">Productivity</h3>
+            <button class="category-app" data-open="word"><span>📘</span>Word</button>
+            <button class="category-app" data-open="excel"><span>📗</span>Excel</button>
+            <button class="category-app" data-open="powerpoint"><span>📙</span>PowerPoint</button>
+            <button class="category-app" data-open="outlook"><span>✉️</span>Outlook</button>
+          </div>
+          <div><h3 class="category-title">System</h3>
+            <button class="category-app" data-open="files"><span>📁</span>File Explorer</button>
+            <button class="category-app" data-open="settings"><span>⚙️</span>Settings</button>
+            <button class="category-app" data-open="edge"><span>🌐</span>Microsoft Edge</button>
+            <button class="category-app" data-open="store"><span>🛍️</span>App Store</button>
+          </div>
+          <div><h3 class="category-title">Creativity & play</h3>
+            <button class="category-app" data-open="gallery"><span>🖼️</span>Gallery</button>
+            <button class="category-app" data-open="games"><span>🎮</span>Games</button>
+            <button class="category-app" data-open="tictactoe"><span>⭕</span>Tic-Tac-Toe</button>
+            <button class="category-app" data-open="memory"><span>🧠</span>Memory Match</button>
+          </div>
+        </div>
+      </section>
+      <div class="start-bottom">
+        <span style="display:flex;align-items:center;gap:10px;font-size:12px"><span class="user-mark" aria-hidden="true">A</span>Administrator</span>
+        <button class="power-main" id="startPowerButtonBottom" aria-label="Power options" aria-expanded="false" aria-controls="powerMenu">⏻</button>
       </div>
     </section>
 
-    <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
-      <div class="menu-top">
-        <div class="user-mark" aria-hidden="true">✦</div>
-        <div><strong>A OS</strong><small>Version 1.5 · Web demo</small></div>
+    <section class="menu power-menu" id="powerMenu" aria-label="Power options" hidden>
+      <button data-power="sleep"><span aria-hidden="true">☾</span> Sleep</button>
+      <button data-power="restart"><span aria-hidden="true">↻</span> Restart</button>
+      <button data-power="shutdown"><span aria-hidden="true">⏻</span> Shut down</button>
+    </section>
+
+    <section class="menu quick-panel" id="quickPanel" aria-label="Quick settings" hidden>
+      <div class="quick-heading"><strong>Quick settings</strong><span>Demo controls</span></div>
+      <div class="quick-grid">
+        <button class="quick-toggle" data-toggle="wifi" aria-pressed="true"><span>⌁</span>Wi-Fi · Connected</button>
+        <button class="quick-toggle" data-toggle="bluetooth" aria-pressed="false"><span>ᛒ</span>Bluetooth</button>
+        <button class="quick-toggle" data-toggle="airplane" aria-pressed="false"><span>✈</span>Airplane mode</button>
+        <button class="quick-toggle" data-toggle="focus" aria-pressed="false"><span>☾</span>Focus</button>
+        <button class="quick-toggle" data-toggle="battery" aria-pressed="false"><span>♧</span>Battery saver</button>
+        <button class="quick-toggle" data-toggle="night" aria-pressed="false"><span>☼</span>Night light</button>
       </div>
-      <div class="menu-label">Pinned</div>
-      <div class="menu-grid">
-        <button class="menu-app" data-open="files"><span class="glyph" aria-hidden="true">📁</span><span>My Files</span></button>
-        <button class="menu-app" data-open="settings"><span class="glyph" aria-hidden="true">⚙️</span><span>Settings</span></button>
-        <button class="menu-app" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
+      <div class="slider-row">
+        <label class="slider-label" for="brightnessSlider"><span>☼ &nbsp;Brightness</span><output id="brightnessOutput">85%</output></label>
+        <input id="brightnessSlider" type="range" min="35" max="120" value="85">
       </div>
-      <div class="menu-label">Power</div>
-      <div class="power-row">
-        <button class="power-button" data-power="sleep">☾ &nbsp;Sleep</button>
-        <button class="power-button" data-power="restart">↻ &nbsp;Restart demo</button>
-        <button class="power-button" data-power="shutdown">⏻ &nbsp;Shut down demo</button>
+      <div class="slider-row">
+        <label class="slider-label" for="volumeSlider"><span>🔊 &nbsp;Volume</span><output id="volumeOutput">65%</output></label>
+        <input id="volumeSlider" type="range" min="0" max="100" value="65">
       </div>
+      <p class="quick-foot">These controls change only the web demo, not your device.</p>
     </section>
 
     <section class="menu search-menu" id="searchMenu" aria-label="Search" hidden>
@@ -239,7 +430,7 @@
       </div>
     </section>
 
-    <section class="window" id="appWindow" role="dialog" aria-modal="true" aria-labelledby="windowTitle" hidden>
+    <section class="window app-window" id="appWindow" role="dialog" aria-modal="true" aria-labelledby="windowTitle" hidden>
       <header class="window-titlebar">
         <div class="window-title"><span id="windowIcon" aria-hidden="true">✦</span><span id="windowTitle">Window</span></div>
         <button class="close-window" id="closeWindow" aria-label="Close window">×</button>
@@ -258,15 +449,31 @@
       <button class="task-button" data-open="files" aria-label="Open My Files"><span class="glyph" aria-hidden="true">📁</span></button>
       <button class="task-button" data-open="settings" aria-label="Open Settings"><span class="glyph" aria-hidden="true">⚙️</span></button>
       <div class="task-spacer"></div>
+      <div class="system-status" aria-label="System status">
+        <span class="status-button battery-level" title="Demo battery 82%">🔋 82%</span>
+        <button class="status-button" id="wifiStatus" aria-label="Wi-Fi connected" title="Wi-Fi connected">▂▄▆</button>
+        <button class="status-button" id="volumeStatus" aria-label="Volume 65%" title="Volume 65%">🔊</button>
+        <button class="status-button" id="quickButton" aria-label="Quick settings" aria-expanded="false" aria-controls="quickPanel" title="Quick settings">⌃</button>
+      </div>
       <div class="clock" aria-label="Demo clock"><strong id="clockTime"></strong><span id="clockDate"></span></div>
     </footer>
   </main>
 
-  <section class="screen-overlay" id="sleepScreen" aria-label="Sleep mode" hidden>
-    <div class="screen-message"><div class="big-icon" aria-hidden="true">☾</div><h2>Sleeping</h2><p>Move the mouse, tap, or press a key to wake this demo.</p></div>
+  <section class="lock-screen" id="lockScreen" aria-label="Locked screen" hidden>
+    <div class="lock-clock" id="lockClock" aria-label="Lock screen clock"><strong></strong><span></span></div>
+    <div class="unlock-card" id="unlockCard" hidden>
+      <div class="profile-frame" aria-hidden="true">A</div>
+      <h2>Administrator</h2>
+      <p>A OS · Browser demo</p>
+      <button class="signin-button" id="signInButton">Sign in</button>
+    </div>
+    <div class="lock-hint" id="lockHint">Swipe up to unlock<br><button id="unlockButton">↑ &nbsp;Unlock</button></div>
   </section>
-  <section class="screen-overlay" id="shutdownScreen" aria-label="Demo shut down" hidden>
-    <div class="screen-message"><div class="big-icon" aria-hidden="true">⏻</div><h2>A OS demo is shut down</h2><p>This only simulates shutdown in the browser. It does not turn off your computer.</p><button id="powerOnButton">Start demo again</button></div>
+  <section class="shutdown-screen" id="shutdownScreen" aria-label="Shutting down" hidden>
+    <div class="shutdown-content"><div class="boot-mark">A</div><h2 id="shutdownTitle">Shutting down</h2><p id="shutdownCaption">This is a visual simulation. Your computer stays on.</p><div class="spinner" id="shutdownSpinner"></div><button class="power-on" id="powerOnButton" hidden>Start A OS</button></div>
+  </section>
+  <section class="boot-screen" id="bootScreen" aria-label="A OS starting" hidden>
+    <div><div class="boot-mark">A</div><p class="boot-caption" id="bootCaption">Starting A OS…</p><button class="boot-skip" id="bootSkip">Enter the browser demo</button></div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -275,30 +482,51 @@
       const desktop = document.getElementById("desktop");
       const startMenu = document.getElementById("startMenu");
       const searchMenu = document.getElementById("searchMenu");
+      const powerMenu = document.getElementById("powerMenu");
+      const quickPanel = document.getElementById("quickPanel");
       const startButton = document.getElementById("startButton");
       const searchButton = document.getElementById("searchButton");
+      const startPowerButton = document.getElementById("startPowerButtonBottom");
+      const quickButton = document.getElementById("quickButton");
       const searchInput = document.getElementById("searchInput");
       const appWindow = document.getElementById("appWindow");
       const windowTitle = document.getElementById("windowTitle");
       const windowIcon = document.getElementById("windowIcon");
       const windowBody = document.getElementById("windowBody");
-      const sleepScreen = document.getElementById("sleepScreen");
+      const lockScreen = document.getElementById("lockScreen");
+      const unlockCard = document.getElementById("unlockCard");
+      const lockHint = document.getElementById("lockHint");
+      const bootScreen = document.getElementById("bootScreen");
       const shutdownScreen = document.getElementById("shutdownScreen");
       const resultList = document.getElementById("resultList");
       const toast = document.getElementById("toast");
 
       const entries = [
-        { title: "My Files", detail: "App · Browse sample files", icon: "📁", terms: "files documents downloads pictures", open: "files" },
-        { title: "Settings", detail: "App · Change demo appearance", icon: "⚙️", terms: "settings theme appearance wallpaper accent", open: "settings" },
+        { title: "File Explorer", detail: "App · Browse fictional sample files", icon: "📁", terms: "files documents downloads pictures folder explorer", open: "files" },
+        { title: "Settings", detail: "App · Display, sound, network, appearance", icon: "⚙️", terms: "settings theme appearance wallpaper accent display sound network brightness", open: "settings" },
         { title: "Games", detail: "App · Open your games", icon: "🎮", terms: "games play", open: "games" },
+        { title: "App Store", detail: "A OS app · Browse demo listings", icon: "🛍️", terms: "store applications apps", open: "store" },
+        { title: "Microsoft Edge", detail: "Web link · Opens in a new browser tab", icon: "🌐", terms: "edge browser web internet", open: "edge" },
+        { title: "Word", detail: "Web app · Opens in a new browser tab", icon: "📘", terms: "word document office", open: "word" },
+        { title: "Excel", detail: "Web app · Opens in a new browser tab", icon: "📗", terms: "excel spreadsheet office", open: "excel" },
+        { title: "PowerPoint", detail: "Web app · Opens in a new browser tab", icon: "📙", terms: "powerpoint slides office", open: "powerpoint" },
+        { title: "Outlook", detail: "Web app · Opens in a new browser tab", icon: "✉️", terms: "outlook mail email office", open: "outlook" },
+        { title: "Gallery", detail: "App · Fake preview pictures", icon: "🖼️", terms: "gallery images photos pictures", open: "gallery" },
         { title: "Welcome.txt", detail: "Sample file · Documents", icon: "📄", terms: "welcome txt documents", open: "file-welcome" },
         { title: "Weekend.jpg", detail: "Sample image · Pictures", icon: "🖼️", terms: "weekend jpg pictures image", open: "file-weekend" },
         { title: "Ideas.md", detail: "Sample note · Documents", icon: "📝", terms: "ideas md note documents", open: "file-ideas" }
       ];
       const apps = {
-        files: { title: "My Files", icon: "📁" },
+        files: { title: "File Explorer", icon: "📁" },
         settings: { title: "Settings", icon: "⚙️" },
         games: { title: "Games", icon: "🎮" },
+        store: { title: "App Store", icon: "🛍️" },
+        edge: { title: "Microsoft Edge", icon: "🌐", url: "https://www.microsoft.com/edge/" },
+        word: { title: "Word", icon: "📘", url: "https://www.office.com/launch/word" },
+        excel: { title: "Excel", icon: "📗", url: "https://www.office.com/launch/excel" },
+        powerpoint: { title: "PowerPoint", icon: "📙", url: "https://www.office.com/launch/powerpoint" },
+        outlook: { title: "Outlook", icon: "✉️", url: "https://outlook.live.com/" },
+        gallery: { title: "Gallery", icon: "🖼️" },
         tictactoe: { title: "Tic-Tac-Toe", icon: "⭕" },
         memory: { title: "Memory Match", icon: "🧠" },
         "file-welcome": { title: "Welcome.txt", icon: "📄" },
@@ -311,6 +539,13 @@
       let memoryMatched = new Set();
       let ticBoard = Array(9).fill("");
       let ticTurn = "X";
+      let recentApps = [];
+      let shutdownTimer;
+      let bootTimer;
+      let lockPointerY = null;
+      let selectedFolder = "Home";
+      let simulatedVolume = 65;
+      let simulatedWifi = true;
       const winningLines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
       function showToast(message) {
@@ -323,8 +558,12 @@
       function closeMenus() {
         startMenu.hidden = true;
         searchMenu.hidden = true;
+        powerMenu.hidden = true;
+        quickPanel.hidden = true;
         startButton.setAttribute("aria-expanded", "false");
         searchButton.setAttribute("aria-expanded", "false");
+        startPowerButton.setAttribute("aria-expanded", "false");
+        quickButton.setAttribute("aria-expanded", "false");
       }
 
       function toggleMenu(which) {
@@ -346,28 +585,117 @@
         closeMenus();
         const app = apps[id];
         if (!app) return;
+        recordRecent(id);
+        if (app.url) {
+          window.open(app.url, "_blank", "noopener,noreferrer");
+          showToast(`${app.title} opened in a new browser tab.`);
+          return;
+        }
         windowTitle.textContent = app.title;
         windowIcon.textContent = app.icon;
         appWindow.hidden = false;
         if (id === "files") renderFiles();
         else if (id === "settings") renderSettings();
         else if (id === "games") renderGames();
+        else if (id === "store") renderStore();
+        else if (id === "gallery") renderGallery();
         else if (id === "tictactoe") renderTicTacToe();
         else if (id === "memory") renderMemory();
         else if (id.startsWith("file-")) renderFakeFile(id);
         document.getElementById("closeWindow").focus();
       }
 
+      function recordRecent(id) {
+        recentApps = [id, ...recentApps.filter(item => item !== id)].slice(0, 6);
+        renderRecent();
+      }
+
+      function renderRecent() {
+        const container = document.getElementById("recentApps");
+        container.replaceChildren();
+        if (!recentApps.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-results";
+          empty.textContent = "Apps you open will show up here.";
+          container.append(empty);
+          return;
+        }
+        recentApps.forEach(id => {
+          const app = apps[id];
+          if (!app) return;
+          const button = document.createElement("button");
+          button.className = "recent-item";
+          button.dataset.open = id;
+          button.innerHTML = `<span class="glyph" aria-hidden="true">${app.icon}</span><span><strong></strong><small>Recently opened</small></span>`;
+          button.querySelector("strong").textContent = app.title;
+          container.append(button);
+        });
+      }
+
       function closeWindow() {
         appWindow.hidden = true;
       }
 
-      function wakeFromSleep() {
-        if (sleepScreen.hidden) return;
-        sleepScreen.hidden = true;
-        sleepScreen.removeEventListener("pointerdown", wakeFromSleep);
-        sleepScreen.removeEventListener("pointermove", wakeFromSleep);
-        showToast("A OS demo woke up.");
+      function showUnlock() {
+        document.getElementById("lockClock").hidden = true;
+        lockHint.hidden = true;
+        unlockCard.hidden = false;
+        document.getElementById("signInButton").focus();
+      }
+
+      function unlockDesktop() {
+        lockScreen.hidden = true;
+        unlockCard.hidden = true;
+        document.getElementById("lockClock").hidden = false;
+        lockHint.hidden = false;
+        showToast("Welcome back.");
+      }
+
+      function lockDesktop() {
+        closeMenus();
+        closeWindow();
+        lockScreen.hidden = false;
+        unlockCard.hidden = true;
+        document.getElementById("lockClock").hidden = false;
+        lockHint.hidden = false;
+        updateClock();
+      }
+
+      function startBoot() {
+        clearTimeout(bootTimer);
+        closeMenus();
+        shutdownScreen.hidden = true;
+        shutdownScreen.classList.remove("closing", "off");
+        lockScreen.hidden = true;
+        appWindow.hidden = true;
+        bootScreen.hidden = false;
+        document.getElementById("bootCaption").textContent = "Starting A OS…";
+        bootTimer = setTimeout(() => { bootScreen.hidden = true; }, 2200);
+      }
+
+      function shutDown() {
+        closeMenus();
+        closeWindow();
+        clearTimeout(shutdownTimer);
+        const title = document.getElementById("shutdownTitle");
+        const caption = document.getElementById("shutdownCaption");
+        const spinner = document.getElementById("shutdownSpinner");
+        const powerOn = document.getElementById("powerOnButton");
+        powerOn.hidden = true;
+        spinner.hidden = false;
+        title.textContent = "Shutting down";
+        caption.textContent = "This is a visual simulation. Your computer stays on.";
+        shutdownScreen.classList.remove("closing", "off");
+        shutdownScreen.hidden = false;
+        requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
+        shutdownTimer = setTimeout(() => shutdownScreen.classList.add("off"), 1000);
+        shutdownTimer = setTimeout(() => {
+          title.textContent = "A OS is shut down";
+          caption.textContent = "Your computer is still on. Start the demo again when you’re ready.";
+          spinner.hidden = true;
+          powerOn.hidden = false;
+          powerOn.focus();
+        }, 3300);
       }
 
       function renderSearch(query) {
@@ -393,13 +721,37 @@
         }
       }
 
-      function renderFiles() {
-        windowBody.innerHTML = '<h2>Sample files</h2><p>These are fictional files for the web demo. Your computer’s files are not accessed.</p><div class="fake-file"><span class="glyph">📄</span><span><strong>Welcome.txt</strong><small>Documents · 2 KB</small></span></div><div class="fake-file"><span class="glyph">🖼️</span><span><strong>Weekend.jpg</strong><small>Pictures · 840 KB</small></span></div><div class="fake-file"><span class="glyph">📝</span><span><strong>Ideas.md</strong><small>Documents · 1 KB</small></span></div>';
+      function renderFiles(folder = selectedFolder) {
+        selectedFolder = folder;
+        const files = {
+          Home: [["Documents", "📁", "Folder"], ["Pictures", "📁", "Folder"], ["Downloads", "📁", "Folder"], ["Welcome.txt", "📄", "Text document · 2 KB"], ["Weekend.jpg", "🖼️", "Image · 840 KB"], ["Ideas.md", "📝", "Markdown document · 1 KB"]],
+          Documents: [["Welcome.txt", "📄", "Text document · 2 KB"], ["Ideas.md", "📝", "Markdown document · 1 KB"]],
+          Pictures: [["Weekend.jpg", "🖼️", "Image · 840 KB"], ["Sample landscape.png", "🖼️", "Image · 1.2 MB"]],
+          Downloads: [["AOS-quick-start.pdf", "📕", "PDF document · 320 KB"]]
+        };
+        const rows = files[folder].map(([name, icon, detail]) => {
+          const fileId = { "Welcome.txt": "file-welcome", "Weekend.jpg": "file-weekend", "Ideas.md": "file-ideas" }[name];
+          const action = fileId ? `data-open="${fileId}"` : "";
+          const folderAction = ["Documents", "Pictures", "Downloads"].includes(name) ? `data-folder="${name}"` : "";
+          return `<button class="fake-file" ${action} ${folderAction} style="width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer"><span class="glyph">${icon}</span><span><strong>${name}</strong><small>${detail}</small></span></button>`;
+        }).join("");
+        windowBody.innerHTML = `
+          <div class="file-layout">
+            <nav class="file-sidebar" aria-label="File locations">
+              ${["Home", "Documents", "Pictures", "Downloads"].map(place => `<button data-folder="${place}" ${place === folder ? 'aria-current="page"' : ""}>${place === "Home" ? "⌂" : place === "Documents" ? "▤" : place === "Pictures" ? "▧" : "↓"} &nbsp;${place}</button>`).join("")}
+            </nav>
+            <div class="file-content">
+              <h2>${folder}</h2><p>Location: This PC › ${folder} · fictional demo content</p>
+              <div>${rows || '<p>This folder is empty in the demo.</p>'}</div>
+              <p style="margin-top:16px;font-size:10px">Only sample items are shown. Your device’s files are not accessed.</p>
+            </div>
+          </div>`;
+        windowBody.querySelectorAll("[data-folder]").forEach(button => button.addEventListener("click", () => renderFiles(button.dataset.folder)));
       }
 
       function renderFakeFile(id) {
         const content = {
-          "file-welcome": ["Welcome.txt", "Hello from A OS 1.5! This is a sample file inside the browser demo."],
+          "file-welcome": ["Welcome.txt", "Hello from A OS 2.0! This is a sample file inside the browser demo."],
           "file-weekend": ["Weekend.jpg", "A pretend photo from the sample Pictures folder. No real image is stored or opened."],
           "file-ideas": ["Ideas.md", "Try the Start menu, search the demo settings, or play a quick game."]
         }[id];
@@ -408,13 +760,35 @@
         windowBody.querySelector("p").textContent = content[1];
       }
 
-      function renderSettings() {
+      function renderSettings(section = "Personalization") {
+        const sections = ["Home", "System", "Bluetooth & devices", "Network & internet", "Personalization", "Accounts"];
         windowBody.innerHTML = `
-          <h2>Make it yours</h2><p>These settings affect only this browser demo.</p>
-          <div class="settings-row"><span><strong>Appearance</strong><small>Choose the desktop color mode</small></span><select class="select-control" id="themeSelect" aria-label="Appearance"><option value="dark">Dark</option><option value="light">Light</option></select></div>
-          <div class="settings-row"><span><strong>Accent color</strong><small>Change highlights and controls</small></span><select class="select-control" id="accentSelect" aria-label="Accent color"><option value="#82aaff">Sky</option><option value="#9ae6b4">Mint</option><option value="#d6a8ff">Lavender</option><option value="#ffadad">Coral</option></select></div>
-          <div class="settings-row"><span><strong>Warm wallpaper</strong><small>Try a different desktop backdrop</small></span><button class="toggle" id="wallpaperToggle" role="switch" aria-checked="false" aria-label="Warm wallpaper"></button></div>
-          <div class="settings-row"><span><strong>Demo only</strong><small>Preferences stay in this page and do not change Windows.</small></span><span aria-hidden="true">ⓘ</span></div>`;
+          <div class="file-layout">
+            <nav class="file-sidebar" aria-label="Settings categories">
+              ${sections.map(name => `<button data-settings="${name}" ${name === section ? 'aria-current="page"' : ""}>${name}</button>`).join("")}
+            </nav>
+            <div class="settings-content" id="settingsContent"></div>
+          </div>`;
+        windowBody.querySelectorAll("[data-settings]").forEach(button => button.addEventListener("click", () => renderSettings(button.dataset.settings)));
+        const content = document.getElementById("settingsContent");
+        const pages = {
+          Home: ["Settings", "Manage the look and feel of this browser preview.", "This page imitates a desktop settings app. No Windows settings are changed."],
+          System: ["System", "Display, sound, notifications, and power.", "Use Quick settings on the taskbar to adjust simulated brightness and volume."],
+          "Bluetooth & devices": ["Bluetooth & devices", "Connected devices", "Bluetooth is simulated in this demo. It does not scan for nearby devices."],
+          "Network & internet": ["Network & internet", "Wi-Fi and network status", "Network status shown here is a visual demo and does not change your connection."],
+          Accounts: ["Accounts", "Administrator", "This preview uses a sample account. No real sign-in or account data is collected."]
+        };
+        if (section !== "Personalization") {
+          const [title, subtitle, note] = pages[section];
+          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.0 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
+          return;
+        }
+        content.innerHTML = `
+          <h2>Personalization</h2><p>Make this desktop preview feel like yours.</p>
+          <div class="settings-row"><span><strong>Mode</strong><small>Choose light or dark appearance</small></span><select class="select-control" id="themeSelect" aria-label="Appearance"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+          <div class="settings-row"><span><strong>Accent color</strong><small>Change interface highlights</small></span><select class="select-control" id="accentSelect" aria-label="Accent color"><option value="#82aaff">Sky</option><option value="#9ae6b4">Mint</option><option value="#d6a8ff">Lavender</option><option value="#ffadad">Coral</option></select></div>
+          <div class="settings-row"><span><strong>Wallpaper</strong><small>Try a warm-colored desktop backdrop</small></span><button class="toggle" id="wallpaperToggle" role="switch" aria-checked="false" aria-label="Warm wallpaper"></button></div>
+          <div class="settings-row"><span><strong>Preview only</strong><small>Changes stay in this page and do not affect your computer.</small></span><span aria-hidden="true">ⓘ</span></div>`;
         const themeSelect = document.getElementById("themeSelect");
         const accentSelect = document.getElementById("accentSelect");
         const wallpaperToggle = document.getElementById("wallpaperToggle");
@@ -430,9 +804,24 @@
         });
       }
 
+      function renderStore() {
+        windowBody.innerHTML = `
+          <h2>A OS App Store</h2><p>Demo app listings. Adding an app only bookmarks it in this preview.</p>
+          ${[["🎮", "A OS Games", "Two quick games included in this demo."], ["🖼️", "Gallery", "Browse a few fictional preview pictures."], ["📝", "Notes", "Sample notes app listing."]].map(([icon, name, summary]) => `<div class="store-card"><span class="glyph">${icon}</span><div><strong>${name}</strong><small>${summary}</small></div><button data-store-add="${name}">Get</button></div>`).join("")}`;
+      }
+
+      function renderGallery() {
+        windowBody.innerHTML = `
+          <h2>Gallery</h2><p>Sample preview pictures. These are generated placeholders, not screenshots or images from your device.</p>
+          <div class="gallery-grid">
+            <div class="gallery-tile"><div class="fake-photo" role="img" aria-label="Fake mountain and lake preview">⌁</div><p>Mountain morning · Sample</p></div>
+            <div class="gallery-tile"><div class="fake-photo photo-two" role="img" aria-label="Fake sunset preview">☼</div><p>Evening colors · Sample</p></div>
+            <div class="gallery-tile"><div class="fake-photo photo-three" role="img" aria-label="Fake green hills preview">⌂</div><p>Green hills · Sample</p></div>
+          </div>`;
+      }
+
       function renderGames() {
         windowBody.innerHTML = '<h2>Pick a game</h2><p>Quick, simple games that run entirely in this page.</p><div class="game-stack"><button class="game-card" data-open="tictactoe"><span class="glyph">⭕</span><span><strong>Tic-Tac-Toe</strong><small>Take turns with a friend</small></span></button><button class="game-card" data-open="memory"><span class="glyph">🧠</span><span><strong>Memory Match</strong><small>Find all eight matching pairs</small></span></button></div>';
-        windowBody.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", () => openWindow(button.dataset.open)));
       }
 
       function renderTicTacToe() {
@@ -514,47 +903,105 @@
         const now = new Date();
         document.getElementById("clockTime").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
         document.getElementById("clockDate").textContent = now.toLocaleDateString([], { month: "short", day: "numeric" });
+        const lockClock = document.getElementById("lockClock");
+        lockClock.querySelector("strong").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        lockClock.querySelector("span").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
       }
 
       startButton.addEventListener("click", () => toggleMenu("start"));
       searchButton.addEventListener("click", () => toggleMenu("search"));
       searchInput.addEventListener("input", () => renderSearch(searchInput.value));
       document.getElementById("closeWindow").addEventListener("click", closeWindow);
-      document.getElementById("powerOnButton").addEventListener("click", () => {
-        shutdownScreen.hidden = true;
-        showToast("Welcome back to the A OS demo.");
+      startPowerButton.addEventListener("click", () => {
+        const opening = powerMenu.hidden;
+        closeMenus();
+        powerMenu.hidden = !opening;
+        startPowerButton.setAttribute("aria-expanded", String(opening));
       });
-
-      document.addEventListener("click", event => {
-        const opener = event.target.closest("[data-open]");
-        if (opener) {
-          openWindow(opener.dataset.open);
-          return;
-        }
-        const power = event.target.closest("[data-power]");
-        if (power) {
-          const action = power.dataset.power;
-          closeMenus();
-          if (action === "sleep") {
-            appWindow.hidden = true;
-            sleepScreen.hidden = false;
-            sleepScreen.addEventListener("pointerdown", wakeFromSleep);
-            sleepScreen.addEventListener("pointermove", wakeFromSleep);
-          } else if (action === "shutdown") {
-            shutdownScreen.hidden = false;
-          } else {
-            appWindow.hidden = true;
-            showToast("Restarting the demo…");
-            setTimeout(() => showToast("A OS demo restarted. Your computer was not rebooted."), 650);
-          }
-          return;
-        }
-        if (!event.target.closest(".menu, .taskbar")) closeMenus();
+      quickButton.addEventListener("click", () => {
+        const opening = quickPanel.hidden;
+        closeMenus();
+        quickPanel.hidden = !opening;
+        quickButton.setAttribute("aria-expanded", String(opening));
       });
+      document.getElementById("wifiStatus").addEventListener("click", () => {
+        const opening = quickPanel.hidden;
+        closeMenus();
+        quickPanel.hidden = !opening;
+        quickButton.setAttribute("aria-expanded", String(opening));
+      });
+      document.getElementById("volumeStatus").addEventListener("click", () => {
+        const opening = quickPanel.hidden;
+        closeMenus();
+        quickPanel.hidden = !opening;
+        quickButton.setAttribute("aria-expanded", String(opening));
+        if (opening) document.getElementById("volumeSlider").focus();
+      });
+      document.getElementById("startSearchButton").addEventListener("click", () => toggleMenu("search"));
+      document.getElementById("allAppsButton").addEventListener("click", () => document.getElementById("categoriesList").scrollIntoView({ behavior: "smooth", block: "start" }));
+      document.getElementById("clearRecentButton").addEventListener("click", () => { recentApps = []; renderRecent(); });
+      document.getElementById("unlockButton").addEventListener("click", showUnlock);
+      document.getElementById("signInButton").addEventListener("click", unlockDesktop);
+      document.getElementById("powerOnButton").addEventListener("click", startBoot);
+      document.getElementById("bootSkip").addEventListener("click", () => { clearTimeout(bootTimer); bootScreen.hidden = true; });
+      document.getElementById("brightnessSlider").addEventListener("input", event => {
+        const value = Number(event.target.value);
+        document.getElementById("brightnessOutput").value = `${value}%`;
+        desktop.style.filter = `brightness(${value / 100})`;
+      });
+      document.getElementById("volumeSlider").addEventListener("input", event => {
+        simulatedVolume = Number(event.target.value);
+        document.getElementById("volumeOutput").value = `${simulatedVolume}%`;
+        const button = document.getElementById("volumeStatus");
+        button.textContent = simulatedVolume === 0 ? "🔇" : simulatedVolume < 35 ? "🔈" : "🔊";
+        button.title = `Demo volume ${simulatedVolume}%`;
+        button.setAttribute("aria-label", `Demo volume ${simulatedVolume}%`);
+      });
+      document.getElementById("quickPanel").querySelectorAll("[data-toggle]").forEach(button => button.addEventListener("click", () => {
+        const enabled = button.getAttribute("aria-pressed") !== "true";
+        button.setAttribute("aria-pressed", String(enabled));
+        if (button.dataset.toggle === "wifi") {
+          simulatedWifi = enabled;
+          updateWifiStatus();
+        }
+        if (button.dataset.toggle === "airplane") {
+          simulatedWifi = !enabled;
+          const wifiToggle = document.querySelector('[data-toggle="wifi"]');
+          wifiToggle.setAttribute("aria-pressed", String(simulatedWifi));
+          updateWifiStatus();
+        }
+        const label = button.textContent.trim().replace(/\s*[·].*$/, "");
+        if (button.dataset.toggle !== "wifi" && button.dataset.toggle !== "airplane") showToast(`${label} ${enabled ? "on" : "off"} · demo only`);
+      }));
 
+      function updateWifiStatus() {
+        const status = document.getElementById("wifiStatus");
+        const wifiTile = document.querySelector('[data-toggle="wifi"]');
+        status.textContent = simulatedWifi ? "▂▄▆" : "⌁×";
+        status.title = simulatedWifi ? "Demo Wi-Fi connected" : "Demo Wi-Fi off";
+        status.setAttribute("aria-label", status.title);
+        wifiTile.innerHTML = `<span>⌁</span>Wi-Fi · ${simulatedWifi ? "Connected" : "Off"}`;
+        wifiTile.setAttribute("aria-pressed", String(simulatedWifi));
+      }
+
+      let lockStartY = null;
+      lockScreen.addEventListener("pointerdown", event => { lockStartY = event.clientY; });
+      lockScreen.addEventListener("pointerup", event => {
+        if (unlockCard.hidden && lockStartY !== null && lockStartY - event.clientY > 35) showUnlock();
+        lockStartY = null;
+      });
+      lockScreen.addEventListener("click", event => {
+        if (unlockCard.hidden && !event.target.closest("#unlockButton")) showUnlock();
+      });
       document.addEventListener("keydown", event => {
-        if (!sleepScreen.hidden && event.key !== "Tab") {
-          wakeFromSleep();
+        if (!lockScreen.hidden && unlockCard.hidden && ["ArrowUp", "Enter", " "].includes(event.key)) {
+          event.preventDefault();
+          showUnlock();
+          return;
+        }
+        if (!bootScreen.hidden && event.key === "Enter") {
+          clearTimeout(bootTimer);
+          bootScreen.hidden = true;
           return;
         }
         if (event.key === "Escape") {
@@ -568,9 +1015,49 @@
         }
       });
 
+      document.addEventListener("click", event => {
+        const opener = event.target.closest("[data-open]");
+        if (opener) {
+          openWindow(opener.dataset.open);
+          return;
+        }
+        const storeButton = event.target.closest("[data-store-add]");
+        if (storeButton) {
+          showToast(`${storeButton.dataset.storeAdd} added to demo list.`);
+          storeButton.textContent = "Added";
+          return;
+        }
+        const power = event.target.closest("[data-power]");
+        if (power) {
+          const action = power.dataset.power;
+          closeMenus();
+          if (action === "sleep") {
+            lockDesktop();
+          } else if (action === "shutdown") {
+            shutDown();
+          } else {
+            closeWindow();
+            shutdownScreen.hidden = false;
+            shutdownScreen.classList.remove("off", "closing");
+            document.getElementById("shutdownTitle").textContent = "Restarting";
+            document.getElementById("shutdownCaption").textContent = "A OS is closing, then starting again. This is a demo.";
+            document.getElementById("powerOnButton").hidden = true;
+            document.getElementById("shutdownSpinner").hidden = false;
+            requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
+            setTimeout(() => shutdownScreen.classList.add("off"), 1000);
+            setTimeout(startBoot, 1900);
+          }
+          return;
+        }
+        if (!event.target.closest(".menu, .taskbar")) closeMenus();
+      });
+
       updateClock();
       setInterval(updateClock, 30000);
       renderSearch("");
+      renderRecent();
+      updateWifiStatus();
+      startBoot();
     })();
   </script>
 </body>
