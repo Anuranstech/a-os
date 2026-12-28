@@ -362,6 +362,14 @@
         appWindow.hidden = true;
       }
 
+      function wakeFromSleep() {
+        if (sleepScreen.hidden) return;
+        sleepScreen.hidden = true;
+        sleepScreen.removeEventListener("pointerdown", wakeFromSleep);
+        sleepScreen.removeEventListener("pointermove", wakeFromSleep);
+        showToast("A OS demo woke up.");
+      }
+
       function renderSearch(query) {
         const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
         const matches = entries.filter(entry => words.every(word => (entry.title + " " + entry.detail + " " + entry.terms).toLowerCase().includes(word)));
@@ -528,7 +536,10 @@
           const action = power.dataset.power;
           closeMenus();
           if (action === "sleep") {
+            appWindow.hidden = true;
             sleepScreen.hidden = false;
+            sleepScreen.addEventListener("pointerdown", wakeFromSleep);
+            sleepScreen.addEventListener("pointermove", wakeFromSleep);
           } else if (action === "shutdown") {
             shutdownScreen.hidden = false;
           } else {
@@ -541,14 +552,9 @@
         if (!event.target.closest(".menu, .taskbar")) closeMenus();
       });
 
-      sleepScreen.addEventListener("pointerdown", () => {
-        sleepScreen.hidden = true;
-        showToast("A OS demo woke up.");
-      });
       document.addEventListener("keydown", event => {
         if (!sleepScreen.hidden && event.key !== "Tab") {
-          sleepScreen.hidden = true;
-          showToast("A OS demo woke up.");
+          wakeFromSleep();
           return;
         }
         if (event.key === "Escape") {
