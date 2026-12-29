@@ -1,7 +1,7 @@
 NAME="A OS"
-PRETTY_NAME="A OS 2.2 (based on Ubuntu)"
+PRETTY_NAME="A OS 2.3 (based on Ubuntu)"
 ID=a-os
 ID_LIKE=ubuntu
-VERSION="2.2"
+VERSION="2.3"
 HOME_URL="https://github.com/Anuranstech/a-os"
 DOCUMENTATION_URL="https://ubuntu.com/server/docs"

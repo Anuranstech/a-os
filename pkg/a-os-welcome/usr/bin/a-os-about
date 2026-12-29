@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-printf 'A OS 2.2 (based on Ubuntu)\n'
+printf 'A OS 2.3 (based on Ubuntu)\n'
 printf 'Kernel: %s\n' "$(uname -r)"

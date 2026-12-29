@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101523">
-  <meta name="description" content="Try the A OS 2.2 browser-only desktop demo.">
+  <meta name="description" content="Try the A OS 2.3 browser-only desktop demo.">
   <link rel="icon" href="data:,">
-  <title>A OS 2.2 Web Demo</title>
+  <title>A OS 2.3 Web Demo</title>
   <style>
     :root {
       color-scheme: dark;
@@ -261,6 +261,15 @@
     .lock-clock span { display: block; margin-top: 18px; font-size: 20px; font-weight: 600; text-shadow: 0 2px 10px rgba(8,28,47,.32); }
     .lock-hint { position: absolute; bottom: 8vh; left: 0; width: 100%; color: #e5e9f2; font-size: 13px; }
     .lock-hint button { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.13); color: #fff; }
+    .slide-signin { position: relative; display: flex; width: min(320px, calc(100vw - 48px)); align-items: center; gap: 12px; margin: 0 auto 10px; padding: 7px; border: 1px solid rgba(255,255,255,.48); border-radius: 999px; background: rgba(255,255,255,.14); box-shadow: inset 0 1px rgba(255,255,255,.3); }
+    .slide-signin input { width: 100%; min-width: 0; height: 36px; margin: 0; appearance: none; background: transparent; cursor: grab; touch-action: pan-x; }
+    .slide-signin input:active { cursor: grabbing; }
+    .slide-signin input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 999px; }
+    .slide-signin input::-webkit-slider-runnable-track { height: 36px; border-radius: 999px; background: transparent; }
+    .slide-signin input::-moz-range-track { height: 36px; border-radius: 999px; background: transparent; }
+    .slide-signin input::-webkit-slider-thumb { width: 36px; height: 36px; margin-top: 0; appearance: none; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: linear-gradient(145deg,#fff,#a9d8ed); box-shadow: 0 3px 10px rgba(8,28,47,.3); }
+    .slide-signin input::-moz-range-thumb { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; background: linear-gradient(145deg,#fff,#a9d8ed); box-shadow: 0 3px 10px rgba(8,28,47,.3); }
+    .slide-signin span { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; color: #fff; text-shadow: 0 1px 5px rgba(8,28,47,.62); font-size: 12px; }
     .unlock-card { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(3vh); }
     .profile-frame { display: grid; width: 112px; height: 112px; margin-bottom: 15px; place-items: center; overflow: hidden; border: 3px solid rgba(255,255,255,.8); border-radius: 50%; background: linear-gradient(145deg,#e5b68f,#907eaa 55%,#52728f); box-shadow: 0 12px 40px #10152366; font-size: 54px; }
     .unlock-card h2 { margin: 0; font-size: 24px; font-weight: 550; }
@@ -272,7 +281,7 @@
     @keyframes fade-boot { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
     @keyframes unlock-morph { to { opacity: 0; transform: translateY(-12vh) scale(.76); } }
     .boot-screen { animation: none; }
-    /* A OS 2.2 Frutiger Aero surface system */
+    /* A OS 2.3 Frutiger Aero surface system */
     :root {
       --accent: #65aef4;
       --text: #173e56;
@@ -406,6 +415,10 @@
     .lock-screen.leaving .unlock-card { animation: unlock-morph .72s cubic-bezier(.2,.72,.24,1) forwards; }
     .sleep-screen { position: fixed; z-index: 71; inset: 0; background: #000; }
     .sleep-screen[hidden] { display: none; }
+    .update-progress { width: 100%; height: 9px; margin-top: 10px; appearance: none; border: 0; border-radius: 99px; background: rgba(39,102,125,.16); }
+    .update-progress::-webkit-progress-bar { border-radius: 99px; background: rgba(39,102,125,.16); }
+    .update-progress::-webkit-progress-value { border-radius: 99px; background: linear-gradient(90deg,#65aef4,#6ad2c4); transition: width .16s linear; }
+    .update-progress::-moz-progress-bar { border-radius: 99px; background: linear-gradient(90deg,#65aef4,#6ad2c4); }
     .screen-overlay { background: rgba(64,137,159,.94); }
     .screen-message button { color: #174b61; }
     .fake-photo { filter: saturate(.82) contrast(.96); }
@@ -464,13 +477,13 @@
       <button class="desktop-icon" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
     </nav>
 
-    <section class="desktop-content" aria-label="A OS 2.2 desktop"></section>
+    <section class="desktop-content" aria-label="A OS 2.3 desktop"></section>
 
     <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
       <div class="start-top">
         <div class="menu-top">
           <div class="user-mark" aria-hidden="true">✦</div>
-          <div><strong>A OS</strong><small>Version 2.2 · Web preview</small></div>
+          <div><strong>A OS</strong><small>Version 2.3 · Web preview</small></div>
         </div>
       </div>
       <button class="start-search" id="startSearchButton"><span aria-hidden="true">⌕</span> Search apps, files, and settings…</button>
@@ -613,7 +626,7 @@
       <p>A OS · Browser demo</p>
       <button class="signin-button" id="signInButton">Sign in</button>
     </div>
-    <div class="lock-hint" id="lockHint">Swipe up to unlock<br><button id="unlockButton">↑ &nbsp;Unlock</button></div>
+    <div class="lock-hint" id="lockHint"><label class="slide-signin"><input id="slideToSignIn" type="range" min="0" max="100" value="0" aria-label="Slide to sign in"><span aria-hidden="true">Slide to sign in →</span></label>or<button id="unlockButton">↑ &nbsp;Unlock</button></div>
   </section>
   <section class="sleep-screen" id="sleepScreen" aria-label="Display asleep" hidden tabindex="0"></section>
   <section class="shutdown-screen" id="shutdownScreen" aria-label="Shutting down" hidden>
@@ -643,6 +656,7 @@
       const lockScreen = document.getElementById("lockScreen");
       const unlockCard = document.getElementById("unlockCard");
       const lockHint = document.getElementById("lockHint");
+      const slideToSignIn = document.getElementById("slideToSignIn");
       const bootScreen = document.getElementById("bootScreen");
       const shutdownScreen = document.getElementById("shutdownScreen");
       const sleepScreen = document.getElementById("sleepScreen");
@@ -651,7 +665,7 @@
 
       const entries = [
         { title: "File Explorer", detail: "App · Browse fictional sample files", icon: "📁", terms: "files documents downloads pictures folder explorer", open: "files" },
-        { title: "Settings", detail: "App · Display, sound, network, appearance", icon: "⚙️", terms: "settings theme appearance wallpaper accent display sound network brightness", open: "settings" },
+        { title: "Settings", detail: "App · Display, sound, network, appearance, updates", icon: "⚙️", terms: "settings theme appearance wallpaper accent display sound network brightness update", open: "settings" },
         { title: "Games", detail: "App · Open your games", icon: "🎮", terms: "games play", open: "games" },
         { title: "App Store", detail: "A OS app · Browse demo listings", icon: "🛍️", terms: "store applications apps", open: "store" },
         { title: "Microsoft Edge", detail: "Web link · Opens in a new browser tab", icon: "🌐", terms: "edge browser web internet", open: "edge" },
@@ -692,6 +706,11 @@
       let shutdownFadeTimer;
       let bootTimer;
       let unlockTimer;
+      let updateTimer;
+      let updateRestartTimer;
+      let updatePhase = "idle";
+      let updateProgressValue = 0;
+      let updateCompletionPending = false;
       let lockPointerY = null;
       let selectedFolder = "Home";
       let simulatedVolume = 65;
@@ -788,6 +807,7 @@
 
       function showUnlock() {
         if (lockScreen.hidden || lockScreen.classList.contains("leaving")) return;
+        slideToSignIn.value = "0";
         document.getElementById("lockClock").hidden = true;
         lockHint.hidden = true;
         unlockCard.hidden = false;
@@ -823,6 +843,7 @@
         unlockCard.hidden = true;
         document.getElementById("lockClock").hidden = false;
         lockHint.hidden = false;
+        slideToSignIn.value = "0";
         updateClock();
       }
 
@@ -851,6 +872,12 @@
         bootScreen.classList.remove("booting");
         bootScreen.classList.add("boot-complete");
         lockDesktop();
+        if (updateCompletionPending) {
+          updateCompletionPending = false;
+          updatePhase = "idle";
+          updateProgressValue = 0;
+          showToast("Demo update complete. No system files were changed.");
+        }
       }
 
       function startBoot() {
@@ -873,7 +900,7 @@
         bootTimer = setTimeout(finishBoot, 10000);
       }
 
-      function restartSystem() {
+      function restartSystem({ update = false } = {}) {
         closeMenus();
         closeWindow();
         clearTimeout(shutdownTimer);
@@ -887,7 +914,9 @@
         document.getElementById("shutdownSpinner").hidden = false;
         powerOn.hidden = true;
         title.textContent = "Restarting";
-        caption.textContent = "A OS is closing, then starting again. This is a demo.";
+        caption.textContent = update
+          ? "Restarting to finish the simulated update. No system files will be changed."
+          : "A OS is closing, then starting again. This is a demo.";
         shutdownScreen.classList.remove("off", "closing");
         shutdownScreen.hidden = false;
         requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
@@ -976,7 +1005,7 @@
 
       function renderFakeFile(id) {
         const content = {
-          "file-welcome": ["Welcome.txt", "Hello from A OS 2.2! This is a sample file inside the browser demo."],
+          "file-welcome": ["Welcome.txt", "Hello from A OS 2.3! This is a sample file inside the browser demo."],
           "file-weekend": ["Weekend.jpg", "A pretend photo from the sample Pictures folder. No real image is stored or opened."],
           "file-ideas": ["Ideas.md", "Try the Start menu, search the demo settings, or play a quick game."]
         }[id];
@@ -986,7 +1015,7 @@
       }
 
       function renderSettings(section = "Personalization") {
-        const sections = ["Home", "System", "Bluetooth & devices", "Network & internet", "Personalization", "Accounts"];
+        const sections = ["Home", "System", "Update", "Bluetooth & devices", "Network & internet", "Personalization", "Accounts"];
         windowBody.innerHTML = `
           <div class="file-layout">
             <nav class="file-sidebar" aria-label="Settings categories">
@@ -996,6 +1025,10 @@
           </div>`;
         windowBody.querySelectorAll("[data-settings]").forEach(button => button.addEventListener("click", () => renderSettings(button.dataset.settings)));
         const content = document.getElementById("settingsContent");
+        if (section === "Update") {
+          renderUpdateSettings(content);
+          return;
+        }
         const pages = {
           Home: ["Settings", "Manage the look and feel of this browser preview.", "This page imitates a desktop settings app. No Windows settings are changed."],
           System: ["System", "Display, sound, notifications, and power.", "Use Quick settings on the taskbar to adjust simulated brightness and volume."],
@@ -1005,7 +1038,7 @@
         };
         if (section !== "Personalization") {
           const [title, subtitle, note] = pages[section];
-          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.2 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
+          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.3 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
           return;
         }
         content.innerHTML = `
@@ -1027,6 +1060,55 @@
           wallpaperToggle.setAttribute("aria-checked", String(enabled));
           desktop.classList.toggle("warm-wallpaper", enabled);
         });
+      }
+
+      function renderUpdateSettings(content) {
+        content.innerHTML = `
+          <h2>A OS Update</h2>
+          <p>Get the latest demo update.</p>
+          <div class="settings-row">
+            <span><strong>Install demo update</strong><small>This simulates a download and restart. It does not update your device.</small></span>
+            <button class="toggle" id="updateToggle" role="switch" aria-checked="false" aria-label="Install demo update"></button>
+          </div>
+          <p id="updateStatus" role="status" aria-live="polite"></p>
+          <progress class="update-progress" id="updateProgress" max="100" value="0" aria-label="Update download progress" hidden></progress>`;
+        const toggle = document.getElementById("updateToggle");
+        const status = document.getElementById("updateStatus");
+        const progress = document.getElementById("updateProgress");
+        toggle.setAttribute("aria-checked", String(updatePhase !== "idle"));
+        toggle.disabled = updatePhase !== "idle";
+        progress.hidden = updatePhase === "idle";
+        progress.value = updateProgressValue;
+        if (updatePhase === "downloading") status.textContent = `Downloading demo update… ${updateProgressValue}%`;
+        else if (updatePhase === "restarting") status.textContent = "Download complete. Restarting to finish the demo update…";
+        else status.textContent = "Your device is up to date.";
+        toggle.addEventListener("click", () => beginDemoUpdate(toggle, status, progress));
+      }
+
+      function beginDemoUpdate(toggle, status, progress) {
+        if (updatePhase !== "idle") return;
+        updatePhase = "downloading";
+        updateProgressValue = 0;
+        toggle.setAttribute("aria-checked", "true");
+        toggle.disabled = true;
+        progress.hidden = false;
+        progress.value = 0;
+        const startedAt = performance.now();
+        updateTimer = setInterval(() => {
+          updateProgressValue = Math.min(100, Math.floor(((performance.now() - startedAt) / 4000) * 100));
+          progress.value = updateProgressValue;
+          status.textContent = `Downloading demo update… ${updateProgressValue}%`;
+          if (updateProgressValue < 100) return;
+          clearInterval(updateTimer);
+          updateTimer = undefined;
+          updatePhase = "restarting";
+          updateCompletionPending = true;
+          status.textContent = "Download complete. Restarting to finish the demo update…";
+          updateRestartTimer = setTimeout(() => {
+            updateRestartTimer = undefined;
+            restartSystem({ update: true });
+          }, 500);
+        }, 100);
       }
 
       function renderStore() {
@@ -1166,6 +1248,16 @@
       document.getElementById("allAppsButton").addEventListener("click", () => document.getElementById("categoriesList").scrollIntoView({ behavior: "smooth", block: "start" }));
       document.getElementById("clearRecentButton").addEventListener("click", () => { recentApps = []; renderRecent(); });
       document.getElementById("unlockButton").addEventListener("click", showUnlock);
+      slideToSignIn.addEventListener("change", () => {
+        if (Number(slideToSignIn.value) === 100) showUnlock();
+        else slideToSignIn.value = "0";
+      });
+      slideToSignIn.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          showUnlock();
+        }
+      });
       document.getElementById("signInButton").addEventListener("click", unlockDesktop);
       document.getElementById("powerOnButton").addEventListener("click", startBoot);
       document.getElementById("bootSkip").addEventListener("click", finishBoot);
@@ -1217,7 +1309,7 @@
         lockStartY = null;
       });
       lockScreen.addEventListener("click", event => {
-        if (unlockCard.hidden && !lockScreen.classList.contains("leaving") && !event.target.closest("#unlockButton")) showUnlock();
+        if (unlockCard.hidden && !lockScreen.classList.contains("leaving") && !event.target.closest("#unlockButton, .slide-signin")) showUnlock();
       });
       document.addEventListener("keydown", event => {
         if (!sleepScreen.hidden) {
@@ -1225,7 +1317,7 @@
           wakeFromSleep();
           return;
         }
-        if (!lockScreen.hidden && unlockCard.hidden && !lockScreen.classList.contains("leaving")) {
+        if (!lockScreen.hidden && unlockCard.hidden && !lockScreen.classList.contains("leaving") && !event.target.closest("#slideToSignIn")) {
           event.preventDefault();
           showUnlock();
           return;
