@@ -1,5 +1,5 @@
 Package: a-os-base
-Version: 2.1-1
+Version: 2.2-1
 Section: metapackages
 Priority: optional
 Architecture: amd64

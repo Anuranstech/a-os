@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101523">
-  <meta name="description" content="Try the A OS 2.1 browser-only desktop demo.">
+  <meta name="description" content="Try the A OS 2.2 browser-only desktop demo.">
   <link rel="icon" href="data:,">
-  <title>A OS 2.1 Web Demo</title>
+  <title>A OS 2.2 Web Demo</title>
   <style>
     :root {
       color-scheme: dark;
@@ -239,15 +239,12 @@
     }
     .boot-screen { background: #080b12; }
     .boot-screen[hidden], .shutdown-screen[hidden], .lock-screen[hidden] { display: none; }
-    .boot-mark { position: relative; display: grid; width: 108px; height: 108px; margin: 0 auto 27px; place-items: center; font-size: 54px; font-weight: 750; }
-    @property --boot-progress { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-    .boot-mark::before {
-      position: absolute; inset: 0; border-radius: 50%; content: "";
-      background: conic-gradient(from -90deg, #94b5ff var(--boot-progress), transparent var(--boot-progress));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-      animation: boot-form 1.9s cubic-bezier(.2,.7,.2,1) forwards;
-    }
+    .boot-mark { position: relative; display: grid; width: 120px; height: 120px; margin: 0 auto 27px; place-items: center; font-size: 54px; font-weight: 750; }
     .boot-mark::after { position: absolute; inset: 8px; border: 1px solid rgba(148,181,255,.2); border-radius: 50%; content: ""; }
+    .boot-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .boot-ring-track, .boot-ring-progress { fill: none; stroke-width: 2.5; }
+    .boot-ring-track { stroke: rgba(148,181,255,.2); }
+    .boot-ring-progress { stroke: #a9d8ff; stroke-dasharray: 339.3; stroke-dashoffset: 339.3; stroke-linecap: round; }
     .boot-caption { color: #aab4ca; font-size: 13px; letter-spacing: .04em; }
     .boot-skip { margin-top: 22px; padding: 8px 13px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: transparent; color: #cdd5e5; font-size: 11px; }
     .shutdown-screen { background: rgba(5,7,12,0); transition: background 1s ease; }
@@ -260,8 +257,8 @@
     .lock-screen { overflow: hidden; background: linear-gradient(150deg, rgba(17,25,42,.35), rgba(11,14,24,.75)), radial-gradient(ellipse at 70% 22%, #7597c6, transparent 38%), linear-gradient(145deg, #263c5a, #526d8a 48%, #222b40); touch-action: pan-y; }
     .lock-screen::before { position: absolute; inset: 0; background: radial-gradient(ellipse at 25% 80%, rgba(166,197,202,.3), transparent 38%); content: ""; }
     .lock-clock { position: relative; transform: translateY(-2vh); }
-    .lock-clock strong { display: block; font-size: clamp(68px, 13vw, 118px); font-weight: 300; letter-spacing: -.07em; line-height: 1; }
-    .lock-clock span { display: block; margin-top: 12px; font-size: 17px; }
+    .lock-clock strong { display: block; font-size: clamp(76px, 17vw, 164px); font-weight: 550; letter-spacing: -.075em; line-height: 1; text-shadow: 0 3px 22px rgba(8,28,47,.34); }
+    .lock-clock span { display: block; margin-top: 18px; font-size: 20px; font-weight: 600; text-shadow: 0 2px 10px rgba(8,28,47,.32); }
     .lock-hint { position: absolute; bottom: 8vh; left: 0; width: 100%; color: #e5e9f2; font-size: 13px; }
     .lock-hint button { margin-top: 8px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.13); color: #fff; }
     .unlock-card { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(3vh); }
@@ -271,10 +268,11 @@
     .signin-button { min-width: 130px; padding: 10px 18px; border: 1px solid rgba(255,255,255,.42); border-radius: 11px; background: rgba(255,255,255,.16); color: #fff; }
     .signin-button:hover, .lock-hint button:hover { background: rgba(255,255,255,.25); }
     @keyframes boot-spin { to { transform: rotate(360deg); } }
-    @keyframes boot-form { to { --boot-progress: 360deg; } }
+    @keyframes boot-form { to { stroke-dashoffset: 0; } }
     @keyframes fade-boot { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
-    .boot-screen { animation: fade-boot .4s ease both; }
-    /* A OS 2.1 Frutiger Aero surface system */
+    @keyframes unlock-morph { to { opacity: 0; transform: translateY(-12vh) scale(.76); } }
+    .boot-screen { animation: none; }
+    /* A OS 2.2 Frutiger Aero surface system */
     :root {
       --accent: #65aef4;
       --text: #173e56;
@@ -380,8 +378,20 @@
         radial-gradient(ellipse at 16% 86%, rgba(125,223,184,.48), transparent 37%),
         linear-gradient(155deg, #65a7cb 0%, #9edbe5 50%, #77baa0 100%);
     }
-    .boot-screen { background: linear-gradient(145deg, #91d8e8, #62a6c7 48%, #88bda7); }
-    .boot-screen .boot-mark, .shutdown-screen .boot-mark {
+    .boot-screen { background: #05070a; }
+    .boot-screen .boot-mark {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      color: #f7fbff;
+      text-shadow: 0 0 18px rgba(145,194,255,.34);
+    }
+    .boot-screen .boot-mark::after { display: none; }
+    .boot-screen.booting .boot-ring { animation: boot-spin 1s linear infinite; }
+    .boot-screen.booting .boot-ring-progress { animation: boot-form 10s linear forwards; }
+    .boot-screen.boot-complete .boot-ring-progress { stroke-dashoffset: 0; }
+    .shutdown-screen .boot-mark {
       border: 1px solid rgba(255,255,255,.82);
       border-radius: 50%;
       background:
@@ -391,6 +401,11 @@
     }
     .shutdown-screen.closing { background: rgba(42,119,146,.78); }
     .shutdown-screen.off { background: linear-gradient(145deg, #74b0c8, #4e819d 55%, #6e9d88); }
+    .lock-screen { opacity: 1; transform: scale(1); transition: opacity .72s ease, transform .72s ease; }
+    .lock-screen.leaving { opacity: 0; transform: scale(1.045); pointer-events: none; }
+    .lock-screen.leaving .unlock-card { animation: unlock-morph .72s cubic-bezier(.2,.72,.24,1) forwards; }
+    .sleep-screen { position: fixed; z-index: 71; inset: 0; background: #000; }
+    .sleep-screen[hidden] { display: none; }
     .screen-overlay { background: rgba(64,137,159,.94); }
     .screen-message button { color: #174b61; }
     .fake-photo { filter: saturate(.82) contrast(.96); }
@@ -434,7 +449,11 @@
       .power-row { flex-wrap: wrap; }
       .power-button { min-width: 42%; }
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .boot-screen.booting .boot-ring { animation: none; }
+      .lock-screen.leaving .unlock-card { animation-duration: .01ms; }
+    }
   </style>
 </head>
 <body>
@@ -445,13 +464,13 @@
       <button class="desktop-icon" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
     </nav>
 
-    <section class="desktop-content" aria-label="A OS 2.1 desktop"></section>
+    <section class="desktop-content" aria-label="A OS 2.2 desktop"></section>
 
     <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
       <div class="start-top">
         <div class="menu-top">
           <div class="user-mark" aria-hidden="true">✦</div>
-          <div><strong>A OS</strong><small>Version 2.1 · Web preview</small></div>
+          <div><strong>A OS</strong><small>Version 2.2 · Web preview</small></div>
         </div>
       </div>
       <button class="start-search" id="startSearchButton"><span aria-hidden="true">⌕</span> Search apps, files, and settings…</button>
@@ -596,11 +615,12 @@
     </div>
     <div class="lock-hint" id="lockHint">Swipe up to unlock<br><button id="unlockButton">↑ &nbsp;Unlock</button></div>
   </section>
+  <section class="sleep-screen" id="sleepScreen" aria-label="Display asleep" hidden tabindex="0"></section>
   <section class="shutdown-screen" id="shutdownScreen" aria-label="Shutting down" hidden>
     <div class="shutdown-content"><div class="boot-mark">A</div><h2 id="shutdownTitle">Shutting down</h2><p id="shutdownCaption">This is a visual simulation. Your computer stays on.</p><div class="spinner" id="shutdownSpinner"></div><button class="power-on" id="powerOnButton" hidden>Start A OS</button></div>
   </section>
   <section class="boot-screen" id="bootScreen" aria-label="A OS starting" hidden>
-    <div><div class="boot-mark">A</div><p class="boot-caption" id="bootCaption">Starting A OS…</p><button class="boot-skip" id="bootSkip">Enter the browser demo</button></div>
+    <div><div class="boot-mark"><span>A</span><svg class="boot-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="boot-ring-track" cx="60" cy="60" r="54"/><circle class="boot-ring-progress" cx="60" cy="60" r="54"/></svg></div><p class="boot-caption" id="bootCaption">Starting A OS…</p><button class="boot-skip" id="bootSkip">Skip startup</button></div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -625,6 +645,7 @@
       const lockHint = document.getElementById("lockHint");
       const bootScreen = document.getElementById("bootScreen");
       const shutdownScreen = document.getElementById("shutdownScreen");
+      const sleepScreen = document.getElementById("sleepScreen");
       const resultList = document.getElementById("resultList");
       const toast = document.getElementById("toast");
 
@@ -668,7 +689,9 @@
       let ticTurn = "X";
       let recentApps = [];
       let shutdownTimer;
+      let shutdownFadeTimer;
       let bootTimer;
+      let unlockTimer;
       let lockPointerY = null;
       let selectedFolder = "Home";
       let simulatedVolume = 65;
@@ -764,6 +787,7 @@
       }
 
       function showUnlock() {
+        if (lockScreen.hidden || lockScreen.classList.contains("leaving")) return;
         document.getElementById("lockClock").hidden = true;
         lockHint.hidden = true;
         unlockCard.hidden = false;
@@ -771,16 +795,30 @@
       }
 
       function unlockDesktop() {
-        lockScreen.hidden = true;
-        unlockCard.hidden = true;
-        document.getElementById("lockClock").hidden = false;
-        lockHint.hidden = false;
-        showToast("Welcome back.");
+        if (lockScreen.hidden || lockScreen.classList.contains("leaving")) return;
+        clearTimeout(unlockTimer);
+        lockScreen.classList.add("leaving");
+        const finishAfterTransition = () => {
+          if (!lockScreen.classList.contains("leaving")) return;
+          lockScreen.hidden = true;
+          lockScreen.classList.remove("leaving");
+          unlockCard.hidden = true;
+          document.getElementById("lockClock").hidden = false;
+          lockHint.hidden = false;
+          showToast("Welcome back.");
+        };
+        lockScreen.addEventListener("transitionend", event => {
+          if (event.target === lockScreen && event.propertyName === "opacity") finishAfterTransition();
+        }, { once: true });
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        unlockTimer = setTimeout(finishAfterTransition, reducedMotion ? 30 : 760);
       }
 
       function lockDesktop() {
         closeMenus();
         closeWindow();
+        sleepScreen.hidden = true;
+        lockScreen.classList.remove("leaving");
         lockScreen.hidden = false;
         unlockCard.hidden = true;
         document.getElementById("lockClock").hidden = false;
@@ -788,22 +826,82 @@
         updateClock();
       }
 
+      function sleepDisplay() {
+        closeMenus();
+        closeWindow();
+        clearTimeout(bootTimer);
+        clearTimeout(shutdownTimer);
+        clearTimeout(shutdownFadeTimer);
+        bootScreen.hidden = true;
+        shutdownScreen.hidden = true;
+        lockScreen.hidden = true;
+        sleepScreen.hidden = false;
+      }
+
+      function wakeFromSleep() {
+        if (sleepScreen.hidden) return;
+        sleepScreen.hidden = true;
+        lockDesktop();
+      }
+
+      function finishBoot() {
+        clearTimeout(bootTimer);
+        bootTimer = undefined;
+        bootScreen.hidden = true;
+        bootScreen.classList.remove("booting");
+        bootScreen.classList.add("boot-complete");
+        lockDesktop();
+      }
+
       function startBoot() {
         clearTimeout(bootTimer);
+        clearTimeout(shutdownTimer);
+        clearTimeout(shutdownFadeTimer);
         closeMenus();
         shutdownScreen.hidden = true;
         shutdownScreen.classList.remove("closing", "off");
+        sleepScreen.hidden = true;
         lockScreen.hidden = true;
+        lockScreen.classList.remove("leaving");
         appWindow.hidden = true;
+        bootScreen.classList.remove("boot-complete");
+        bootScreen.classList.remove("booting");
         bootScreen.hidden = false;
+        void bootScreen.offsetWidth;
+        bootScreen.classList.add("booting");
         document.getElementById("bootCaption").textContent = "Starting A OS…";
-        bootTimer = setTimeout(() => { bootScreen.hidden = true; }, 2200);
+        bootTimer = setTimeout(finishBoot, 10000);
+      }
+
+      function restartSystem() {
+        closeMenus();
+        closeWindow();
+        clearTimeout(shutdownTimer);
+        clearTimeout(shutdownFadeTimer);
+        clearTimeout(bootTimer);
+        sleepScreen.hidden = true;
+        lockScreen.hidden = true;
+        const title = document.getElementById("shutdownTitle");
+        const caption = document.getElementById("shutdownCaption");
+        const powerOn = document.getElementById("powerOnButton");
+        document.getElementById("shutdownSpinner").hidden = false;
+        powerOn.hidden = true;
+        title.textContent = "Restarting";
+        caption.textContent = "A OS is closing, then starting again. This is a demo.";
+        shutdownScreen.classList.remove("off", "closing");
+        shutdownScreen.hidden = false;
+        requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
+        shutdownFadeTimer = setTimeout(() => {
+          shutdownScreen.classList.add("off");
+          shutdownTimer = setTimeout(startBoot, 900);
+        }, 1000);
       }
 
       function shutDown() {
         closeMenus();
         closeWindow();
         clearTimeout(shutdownTimer);
+        clearTimeout(shutdownFadeTimer);
         const title = document.getElementById("shutdownTitle");
         const caption = document.getElementById("shutdownCaption");
         const spinner = document.getElementById("shutdownSpinner");
@@ -815,7 +913,7 @@
         shutdownScreen.classList.remove("closing", "off");
         shutdownScreen.hidden = false;
         requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
-        shutdownTimer = setTimeout(() => shutdownScreen.classList.add("off"), 1000);
+        shutdownFadeTimer = setTimeout(() => shutdownScreen.classList.add("off"), 1000);
         shutdownTimer = setTimeout(() => {
           title.textContent = "A OS is shut down";
           caption.textContent = "Your computer is still on. Start the demo again when you’re ready.";
@@ -878,7 +976,7 @@
 
       function renderFakeFile(id) {
         const content = {
-          "file-welcome": ["Welcome.txt", "Hello from A OS 2.1! This is a sample file inside the browser demo."],
+          "file-welcome": ["Welcome.txt", "Hello from A OS 2.2! This is a sample file inside the browser demo."],
           "file-weekend": ["Weekend.jpg", "A pretend photo from the sample Pictures folder. No real image is stored or opened."],
           "file-ideas": ["Ideas.md", "Try the Start menu, search the demo settings, or play a quick game."]
         }[id];
@@ -907,7 +1005,7 @@
         };
         if (section !== "Personalization") {
           const [title, subtitle, note] = pages[section];
-          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.1 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
+          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.2 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
           return;
         }
         content.innerHTML = `
@@ -1070,7 +1168,8 @@
       document.getElementById("unlockButton").addEventListener("click", showUnlock);
       document.getElementById("signInButton").addEventListener("click", unlockDesktop);
       document.getElementById("powerOnButton").addEventListener("click", startBoot);
-      document.getElementById("bootSkip").addEventListener("click", () => { clearTimeout(bootTimer); bootScreen.hidden = true; });
+      document.getElementById("bootSkip").addEventListener("click", finishBoot);
+      sleepScreen.addEventListener("click", wakeFromSleep);
       document.getElementById("brightnessSlider").addEventListener("input", event => {
         const value = Number(event.target.value);
         document.getElementById("brightnessOutput").value = `${value}%`;
@@ -1118,17 +1217,21 @@
         lockStartY = null;
       });
       lockScreen.addEventListener("click", event => {
-        if (unlockCard.hidden && !event.target.closest("#unlockButton")) showUnlock();
+        if (unlockCard.hidden && !lockScreen.classList.contains("leaving") && !event.target.closest("#unlockButton")) showUnlock();
       });
       document.addEventListener("keydown", event => {
-        if (!lockScreen.hidden && unlockCard.hidden && ["ArrowUp", "Enter", " "].includes(event.key)) {
+        if (!sleepScreen.hidden) {
+          event.preventDefault();
+          wakeFromSleep();
+          return;
+        }
+        if (!lockScreen.hidden && unlockCard.hidden && !lockScreen.classList.contains("leaving")) {
           event.preventDefault();
           showUnlock();
           return;
         }
         if (!bootScreen.hidden && event.key === "Enter") {
-          clearTimeout(bootTimer);
-          bootScreen.hidden = true;
+          finishBoot();
           return;
         }
         if (event.key === "Escape") {
@@ -1159,20 +1262,11 @@
           const action = power.dataset.power;
           closeMenus();
           if (action === "sleep") {
-            lockDesktop();
+            sleepDisplay();
           } else if (action === "shutdown") {
             shutDown();
           } else {
-            closeWindow();
-            shutdownScreen.hidden = false;
-            shutdownScreen.classList.remove("off", "closing");
-            document.getElementById("shutdownTitle").textContent = "Restarting";
-            document.getElementById("shutdownCaption").textContent = "A OS is closing, then starting again. This is a demo.";
-            document.getElementById("powerOnButton").hidden = true;
-            document.getElementById("shutdownSpinner").hidden = false;
-            requestAnimationFrame(() => shutdownScreen.classList.add("closing"));
-            setTimeout(() => shutdownScreen.classList.add("off"), 1000);
-            setTimeout(startBoot, 1900);
+            restartSystem();
           }
           return;
         }
