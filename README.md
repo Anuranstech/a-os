@@ -1,4 +1,4 @@
-# A OS 1.0
+# A OS 2.1
 
 A Ubuntu-based package repository for A OS. It produces standard Debian packages (`.deb`) and an APT repository for 64-bit Ubuntu (`amd64`).
 
@@ -18,7 +18,7 @@ On Ubuntu or Debian with `dpkg-dev` and `apt-utils` installed:
 
 The `.deb` files, APT repository metadata, and a small website homepage are written to `repo/`.
 
-The browser-only A OS 2.0 desktop demo lives in `site/demo/` and is published at `/demo/`. It includes a larger Start menu, recent and categorized apps, quick settings, a simulated lock/sign-in flow, boot and shutdown animations, and simple games. Files, device status, sign-in, and power actions are simulated; the demo cannot access local files, launch native apps, control devices, or power off the visitor's computer. Office and Edge entries open their websites in new browser tabs.
+The browser-only A OS 2.1 desktop demo lives in `site/demo/` and is published at `/demo/`. It uses a Frutiger Aero interface with liquid-glass icon surfaces. It includes a larger Start menu, recent and categorized apps, quick settings, a simulated lock/sign-in flow, boot and shutdown animations, and simple games. Files, device status, sign-in, and power actions are simulated; the demo cannot access local files, launch native apps, control devices, or power off the visitor's computer. Office and Edge entries open their websites in new browser tabs.
 
 ## Add the repository
 

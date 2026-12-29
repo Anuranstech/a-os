@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101523">
-  <meta name="description" content="Try the A OS 2.0 browser-only desktop demo.">
+  <meta name="description" content="Try the A OS 2.1 browser-only desktop demo.">
   <link rel="icon" href="data:,">
-  <title>A OS 2.0 Web Demo</title>
+  <title>A OS 2.1 Web Demo</title>
   <style>
     :root {
       color-scheme: dark;
@@ -274,6 +274,133 @@
     @keyframes boot-form { to { --boot-progress: 360deg; } }
     @keyframes fade-boot { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: scale(1); } }
     .boot-screen { animation: fade-boot .4s ease both; }
+    /* A OS 2.1 Frutiger Aero surface system */
+    :root {
+      --accent: #65aef4;
+      --text: #173e56;
+      --muted: #426a7a;
+      --panel: rgba(221, 246, 249, .97);
+      --panel-solid: #e8f8fa;
+      --surface: rgba(255, 255, 255, .58);
+      --border: rgba(255, 255, 255, .88);
+      --shadow: 0 18px 38px rgba(21, 95, 120, .25), inset 0 1px rgba(255,255,255,.96);
+    }
+    body { background: #79b9dd; }
+    .desktop {
+      color: #173e56;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.72), transparent 23%),
+        radial-gradient(ellipse at 16% 86%, rgba(112,210,177,.48), transparent 37%),
+        linear-gradient(155deg, #75b9dc 0%, #a9dce8 50%, #79bda8 100%);
+    }
+    .desktop::before { content: none; }
+    .desktop.warm-wallpaper {
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.72), transparent 23%),
+        radial-gradient(ellipse at 16% 86%, rgba(255,210,142,.54), transparent 37%),
+        linear-gradient(155deg, #78bad4 0%, #b7e3da 52%, #e9d09b 100%);
+    }
+    .desktop.light {
+      --text: #173e56; --muted: #426a7a; --panel: rgba(240,252,253,.97); --panel-solid: #f3fcfd;
+      --surface: rgba(255,255,255,.72); --border: rgba(255,255,255,.94);
+    }
+    .desktop-heading { text-shadow: 0 1px 5px rgba(255,255,255,.38); }
+    .menu, .window, .taskbar, .toast {
+      color: var(--text);
+      background:
+        linear-gradient(155deg, rgba(255,255,255,.68), transparent 45%),
+        var(--panel);
+      border-color: var(--border);
+      box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.98);
+      backdrop-filter: none;
+    }
+    .taskbar { border-radius: 24px; }
+    .task-button, .status-button, .close-window, .small-button, .power-button,
+    .power-main, .signin-button, .lock-hint button, .quick-toggle, .recent-item,
+    .category-app, .menu-app, .start-app, .result, .game-card, .store-card button,
+    .toggle, .tic-cell, .memory-cell, .select-control {
+      border-color: rgba(255,255,255,.76);
+      box-shadow: inset 0 1px rgba(255,255,255,.88), 0 2px 4px rgba(39,102,125,.08);
+    }
+    .task-button.start, .quick-toggle[aria-pressed="true"], .toggle[aria-checked="true"],
+    .screen-message button {
+      background:
+        linear-gradient(155deg, rgba(255,255,255,.72), rgba(109,210,196,.30)),
+        color-mix(in srgb, var(--accent) 28%, transparent);
+      box-shadow: inset 0 1px rgba(255,255,255,.98), 0 3px 7px rgba(55,134,153,.16);
+    }
+    .window-titlebar, .start-bottom, .power-row, .slider-row, .settings-row,
+    .file-sidebar, .fake-file, .store-card {
+      border-color: rgba(255,255,255,.58);
+    }
+    .disclaimer, .search-input-wrap, .start-search, .slider-row, .quick-toggle,
+    .recent-item, .menu-app, .start-app, .result, .game-card, .store-card,
+    .gallery-tile, .fake-file {
+      background: rgba(255,255,255,.62);
+      border-color: rgba(255,255,255,.82);
+    }
+    .desktop-icon, .task-button, .status-button, .start-app, .menu-app,
+    .recent-item, .category-app, .result, .game-card, .user-mark,
+    .profile-frame, .boot-mark, .store-card .glyph, .small-button,
+    .power-main, .close-window, .toggle, .tic-cell, .memory-cell {
+      text-shadow: 0 1px rgba(255,255,255,.62);
+    }
+    /* Keep dimensional highlights on icons; avoid a frosted-glass effect. */
+    .glyph {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.88);
+      background:
+        linear-gradient(155deg, rgba(255,255,255,.76), transparent 42%),
+        linear-gradient(145deg, #a9e5f0, #72bdd1 58%, #90d4b5);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,.98),
+        inset 0 -4px 7px rgba(45,137,161,.18),
+        0 3px 7px rgba(54,130,151,.16);
+      text-shadow: 0 1px 2px rgba(20,83,103,.24);
+    }
+    .glyph::after {
+      position: absolute; width: 58%; height: 24%; top: 2%; left: 12%;
+      border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.46), transparent);
+      content: ""; transform: rotate(-18deg); pointer-events: none;
+    }
+    .wifi-icon { display: inline-grid; width: 19px; height: 19px; flex: 0 0 19px; place-items: center; }
+    .wifi-icon svg, #wifiStatus svg { display: block; width: 19px; height: 19px; overflow: visible; }
+    #wifiStatus[aria-label="Demo Wi-Fi off"] svg { opacity: .38; }
+    .user-mark, .profile-frame {
+      border: 1px solid rgba(255,255,255,.84);
+      background:
+        linear-gradient(155deg, rgba(255,255,255,.70), transparent 44%),
+        linear-gradient(145deg, #9fe4ef, #68b6d2 58%, #82cfae);
+      box-shadow: inset 0 1px rgba(255,255,255,.96), 0 3px 8px rgba(54,130,151,.18);
+    }
+    .lock-screen {
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.72), transparent 23%),
+        radial-gradient(ellipse at 16% 86%, rgba(125,223,184,.48), transparent 37%),
+        linear-gradient(155deg, #65a7cb 0%, #9edbe5 50%, #77baa0 100%);
+    }
+    .boot-screen { background: linear-gradient(145deg, #91d8e8, #62a6c7 48%, #88bda7); }
+    .boot-screen .boot-mark, .shutdown-screen .boot-mark {
+      border: 1px solid rgba(255,255,255,.82);
+      border-radius: 50%;
+      background:
+        linear-gradient(155deg, rgba(255,255,255,.72), transparent 44%),
+        linear-gradient(145deg, #b7edf3, #64b4c8 58%, #82cca9);
+      box-shadow: inset 0 1px rgba(255,255,255,.96), 0 8px 18px rgba(45,120,145,.22);
+    }
+    .shutdown-screen.closing { background: rgba(42,119,146,.78); }
+    .shutdown-screen.off { background: linear-gradient(145deg, #74b0c8, #4e819d 55%, #6e9d88); }
+    .screen-overlay { background: rgba(64,137,159,.94); }
+    .screen-message button { color: #174b61; }
+    .fake-photo { filter: saturate(.82) contrast(.96); }
+    .gallery-tile p { color: var(--muted); }
+    .desktop.light.warm-wallpaper {
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255,255,255,.72), transparent 23%),
+        radial-gradient(ellipse at 16% 86%, rgba(255,211,157,.54), transparent 37%),
+        linear-gradient(155deg, #88c2d6 0%, #bddfd7 52%, #ead3a8 100%);
+    }
     @media (max-width: 560px) {
       .desktop { padding: 95px 15px 95px; }
       .desktop-icons { left: 12px; top: 12px; display: flex; gap: 4px; }
@@ -318,13 +445,13 @@
       <button class="desktop-icon" data-open="games"><span class="glyph" aria-hidden="true">🎮</span><span>Games</span></button>
     </nav>
 
-    <section class="desktop-content" aria-label="A OS 2.0 desktop"></section>
+    <section class="desktop-content" aria-label="A OS 2.1 desktop"></section>
 
     <section class="menu start-menu" id="startMenu" aria-label="Start menu" hidden>
       <div class="start-top">
         <div class="menu-top">
           <div class="user-mark" aria-hidden="true">✦</div>
-          <div><strong>A OS</strong><small>Version 2.0 · Web preview</small></div>
+          <div><strong>A OS</strong><small>Version 2.1 · Web preview</small></div>
         </div>
       </div>
       <button class="start-search" id="startSearchButton"><span aria-hidden="true">⌕</span> Search apps, files, and settings…</button>
@@ -385,7 +512,7 @@
     <section class="menu quick-panel" id="quickPanel" aria-label="Quick settings" hidden>
       <div class="quick-heading"><strong>Quick settings</strong><span>Demo controls</span></div>
       <div class="quick-grid">
-        <button class="quick-toggle" data-toggle="wifi" aria-pressed="true"><span>⌁</span>Wi-Fi · Connected</button>
+        <button class="quick-toggle" data-toggle="wifi" aria-pressed="true"><span class="wifi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 8.25C8.14 3.75 15.86 3.75 21 8.25M6.15 11.55C9.48 8.65 14.52 8.65 17.85 11.55M9.3 14.7C10.8 13.4 13.2 13.4 14.7 14.7" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.65" fill="currentColor"/></svg></span>Wi-Fi · Connected</button>
         <button class="quick-toggle" data-toggle="bluetooth" aria-pressed="false"><span>ᛒ</span>Bluetooth</button>
         <button class="quick-toggle" data-toggle="airplane" aria-pressed="false"><span>✈</span>Airplane mode</button>
         <button class="quick-toggle" data-toggle="focus" aria-pressed="false"><span>☾</span>Focus</button>
@@ -451,7 +578,7 @@
       <div class="task-spacer"></div>
       <div class="system-status" aria-label="System status">
         <span class="status-button battery-level" title="Demo battery 82%">🔋 82%</span>
-        <button class="status-button" id="wifiStatus" aria-label="Wi-Fi connected" title="Wi-Fi connected">▂▄▆</button>
+        <button class="status-button" id="wifiStatus" aria-label="Wi-Fi connected" title="Wi-Fi connected"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 8.25C8.14 3.75 15.86 3.75 21 8.25M6.15 11.55C9.48 8.65 14.52 8.65 17.85 11.55M9.3 14.7C10.8 13.4 13.2 13.4 14.7 14.7" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.65" fill="currentColor"/></svg></button>
         <button class="status-button" id="volumeStatus" aria-label="Volume 65%" title="Volume 65%">🔊</button>
         <button class="status-button" id="quickButton" aria-label="Quick settings" aria-expanded="false" aria-controls="quickPanel" title="Quick settings">⌃</button>
       </div>
@@ -751,7 +878,7 @@
 
       function renderFakeFile(id) {
         const content = {
-          "file-welcome": ["Welcome.txt", "Hello from A OS 2.0! This is a sample file inside the browser demo."],
+          "file-welcome": ["Welcome.txt", "Hello from A OS 2.1! This is a sample file inside the browser demo."],
           "file-weekend": ["Weekend.jpg", "A pretend photo from the sample Pictures folder. No real image is stored or opened."],
           "file-ideas": ["Ideas.md", "Try the Start menu, search the demo settings, or play a quick game."]
         }[id];
@@ -780,7 +907,7 @@
         };
         if (section !== "Personalization") {
           const [title, subtitle, note] = pages[section];
-          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.0 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
+          content.innerHTML = `<h2>${title}</h2><p>${subtitle}</p><div class="settings-row"><span><strong>${section === "Home" ? "A OS 2.1 preview" : "About this setting"}</strong><small>${note}</small></span><span aria-hidden="true">ⓘ</span></div>`;
           return;
         }
         content.innerHTML = `
@@ -977,10 +1104,10 @@
       function updateWifiStatus() {
         const status = document.getElementById("wifiStatus");
         const wifiTile = document.querySelector('[data-toggle="wifi"]');
-        status.textContent = simulatedWifi ? "▂▄▆" : "⌁×";
+        status.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 8.25C8.14 3.75 15.86 3.75 21 8.25M6.15 11.55C9.48 8.65 14.52 8.65 17.85 11.55M9.3 14.7C10.8 13.4 13.2 13.4 14.7 14.7" stroke="currentColor" stroke-width="3.1" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.65" fill="currentColor"/></svg>';
         status.title = simulatedWifi ? "Demo Wi-Fi connected" : "Demo Wi-Fi off";
         status.setAttribute("aria-label", status.title);
-        wifiTile.innerHTML = `<span>⌁</span>Wi-Fi · ${simulatedWifi ? "Connected" : "Off"}`;
+        wifiTile.innerHTML = `<span class="wifi-icon" aria-hidden="true">${status.innerHTML}</span>Wi-Fi · ${simulatedWifi ? "Connected" : "Off"}`;
         wifiTile.setAttribute("aria-pressed", String(simulatedWifi));
       }
 
